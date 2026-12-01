@@ -15,8 +15,11 @@ import {
 } from "../../../src/parser/error-types.js";
 import { GtfsEntireVehicleFormsServiceTransfer } from "../../../src/data/gtfs-transfer.js";
 import { GtfsUpdatedTrip } from "../../../src/data/trip/updated/gtfs-updated-trip.js";
+import { GtfsReplacedTrip } from "../../../src/data/trip/replaced/gtfs-replaced-trip.js";
+import { LineGtfsIdCollection } from "../../../src/data/ids/line-gtfs-id-collection.js";
 
 const TIMEZONE = "Australia/Melbourne";
+const SERVICE_DAY = Temporal.PlainDate.from("2026-07-14");
 
 const TRIP_1 = GtfsScheduledTrip.simple({
   gtfsTripId: "trip-1",
@@ -32,14 +35,30 @@ const TRIP_2 = GtfsScheduledTrip.simple({
   terminusStopId: 3,
   terminationTime: GtfsStopTime.parse("00:03:00"),
 });
+const TRIP_3 = GtfsScheduledTrip.threeStop({
+  gtfsTripId: "trip-3",
+  originStopId: 3,
+  originationTime: GtfsStopTime.parse("00:03:00"),
+  intermediateStopId: 4,
+  intermediateTime: GtfsStopTime.parse("00:04:00"),
+  terminusStopId: 5,
+  terminationTime: GtfsStopTime.parse("00:05:00"),
+});
 
-const SCHEDULE = GtfsScheduleData.fromTrips([TRIP_1, TRIP_2]);
+const SCHEDULE = GtfsScheduleData.fromTrips([TRIP_1, TRIP_2, TRIP_3]);
 
 const TRIP_1_DESCRIPTOR = {
   tripId: TRIP_1.gtfsTripId,
   routeId: TRIP_1.gtfsRouteId,
   startTime: TRIP_1.origination.departureTime,
-  startDate: Temporal.PlainDate.from("2026-07-14"),
+  startDate: SERVICE_DAY,
+  scheduleRelationship: "SCHEDULED",
+};
+const TRIP_3_DESCRIPTOR = {
+  tripId: TRIP_3.gtfsTripId,
+  routeId: TRIP_3.gtfsRouteId,
+  startTime: TRIP_3.origination.departureTime,
+  startDate: SERVICE_DAY,
   scheduleRelationship: "SCHEDULED",
 };
 
@@ -48,11 +67,29 @@ const STOP_MAPPING = new StopGtfsIdMapping(
     [1, StopGtfsIdCollection.simple(1, "stop-1")],
     [2, StopGtfsIdCollection.simple(2, "stop-2")],
     [3, StopGtfsIdCollection.simple(3, "stop-3")],
+    [4, StopGtfsIdCollection.simple(4, "stop-4")],
+    [5, StopGtfsIdCollection.simple(5, "stop-5")],
   ]),
 );
 
-const LINE_GTFS_ID_MAPPING = new LineGtfsIdMapping(new Map());
-const LINE_ROUTES_MAPPING = LineRoutesMapping.build({});
+const LINE_GTFS_ID_MAPPING = new LineGtfsIdMapping(
+  new Map([[1, LineGtfsIdCollection.simple(1, "route-1")]]),
+);
+const LINE_ROUTES_MAPPING = LineRoutesMapping.build({
+  1: [
+    {
+      color: null,
+      serviceTags: [],
+      stops: [
+        { stopId: 1, hideUnlessServed: false },
+        { stopId: 2, hideUnlessServed: false },
+        { stopId: 3, hideUnlessServed: false },
+        { stopId: 4, hideUnlessServed: false },
+        { stopId: 5, hideUnlessServed: false },
+      ],
+    },
+  ],
+});
 const BONUS_LINES_MAPPING = BonusLinesMapping.build({});
 
 describe("GtfsRealtimeDataParser", () => {
@@ -163,5 +200,59 @@ describe("GtfsRealtimeDataParser", () => {
     expect(brokenTrip2[0]?.transfer.fromTripId).toBe(TRIP_1.gtfsTripId);
     expect(brokenTrip2[0]?.transfer.toTripId).toBe(TRIP_2.gtfsTripId);
     expect(brokenTrip2[0]?.serviceDay).toBe(TRIP_1_DESCRIPTOR.startDate);
+  });
+
+  it("breaks a transfer when the next trip skips its origin", () => {
+    const transfer = new GtfsEntireVehicleFormsServiceTransfer({
+      fromTripId: TRIP_2.gtfsTripId,
+      toTripId: TRIP_3.gtfsTripId,
+    });
+    const schedule = SCHEDULE.with({ transfers: [transfer] });
+
+    const errors: GtfsTripUpdateParsingError[] = [];
+    const parser = new GtfsRealtimeDataParser({
+      timezone: TIMEZONE,
+      stopGtfsIdMapping: STOP_MAPPING,
+      lineGtfsIdMapping: LINE_GTFS_ID_MAPPING,
+      lineRoutesMapping: LINE_ROUTES_MAPPING,
+      bonusLinesMapping: BONUS_LINES_MAPPING,
+      interpolationMode: "follow-spec",
+      onError: (e) => errors.push(e),
+    });
+
+    const realtimeFeed = {
+      tripUpdates: [
+        {
+          trip: TRIP_3_DESCRIPTOR,
+          stopTimeUpdate: [
+            {
+              stopSequence: TRIP_3.origination.gtfsStopSequence,
+              stopId: "stop-3",
+              scheduleRelationship: "SKIPPED",
+            },
+          ],
+        },
+      ],
+    };
+
+    const parsed = parser.parse(realtimeFeed, schedule);
+
+    expect(errors).toEqual([]);
+
+    const trips = parsed.allTrips();
+    expect(trips).toHaveLength(1);
+    expect(trips[0]).toBeInstanceOf(GtfsReplacedTrip);
+    expect(trips[0]?.origination.stopId).toBe(4);
+
+    const trip2BrokenTransfers = parsed
+      .getBrokenTransfersForTrip(TRIP_2.gtfsTripId, SERVICE_DAY)
+      .map((x) => x.transfer);
+
+    const trip3BrokenTransfers = parsed
+      .getBrokenTransfersForTrip(TRIP_3.gtfsTripId, SERVICE_DAY)
+      .map((x) => x.transfer);
+
+    expect(trip2BrokenTransfers).toEqual([transfer]);
+    expect(trip3BrokenTransfers).toEqual([transfer]);
   });
 });

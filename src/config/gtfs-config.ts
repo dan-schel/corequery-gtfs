@@ -14,4 +14,9 @@ export type GtfsConfig = {
   readonly bonusLinesMapping?: BonusLinesMappingConfig;
   readonly timezoneConfig: TimezoneConfig;
   readonly interpolationMode?: GtfsInterpolationMode;
+
+  // TODO: Needs to take service tag succession, in order to apply those
+  // correctly. The advantage of taking this as config (rather than doing it
+  // during service conversion) is that we can precompute all the tags for each
+  // trip, rather than doing it at iteration-time.
 };
