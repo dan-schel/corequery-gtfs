@@ -5,6 +5,7 @@ import { GtfsScheduledTripOriginatingMovement } from "./gtfs-scheduled-trip-orig
 import { GtfsScheduledTripTerminatingMovement } from "./gtfs-scheduled-trip-terminating-movement.js";
 import type { GtfsScheduledTripMovement } from "./types.js";
 import type { GtfsStopTime } from "../../gtfs-stop-time.js";
+import { GtfsScheduledTripRegularMovement } from "./gtfs-scheduled-trip-regular-movement.js";
 
 export type GtfsScheduledTripFields = {
   readonly gtfsTripId: string;
@@ -103,6 +104,77 @@ export class GtfsScheduledTrip {
             stopId: originStopId,
           },
           gtfsStopSequence: 1,
+        }),
+        new GtfsScheduledTripTerminatingMovement({
+          stopId: terminusStopId,
+          positionId: null,
+          arrivalTime: terminationTime,
+          gtfsIdMetadata: {
+            type: "general",
+            id: terminusGtfsStopId,
+            stopId: terminusStopId,
+          },
+          gtfsStopSequence: 2,
+        }),
+      ],
+      lineIds: [1],
+      color: null,
+      serviceTags: [],
+    });
+  }
+
+  static threeStop({
+    gtfsTripId,
+    originStopId,
+    originGtfsStopId = `stop-${originStopId}`,
+    originationTime,
+    intermediateStopId,
+    intermediateGtfsStopId = `stop-${originStopId}`,
+    intermediateTime,
+    terminusStopId,
+    terminationTime,
+    terminusGtfsStopId = `stop-${terminusStopId}`,
+  }: {
+    gtfsTripId: string;
+    originStopId: number;
+    originGtfsStopId?: string;
+    originationTime: GtfsStopTime;
+    intermediateStopId: number;
+    intermediateGtfsStopId?: string;
+    intermediateTime: GtfsStopTime;
+    terminusStopId: number;
+    terminusGtfsStopId?: string;
+    terminationTime: GtfsStopTime;
+  }) {
+    return new GtfsScheduledTrip({
+      gtfsTripId,
+      gtfsRouteId: "route-1",
+      calendar: GtfsCalendar.everyday("cal-1"),
+      movements: [
+        new GtfsScheduledTripOriginatingMovement({
+          stopId: originStopId,
+          positionId: null,
+          departureTime: originationTime,
+          gtfsIdMetadata: {
+            type: "general",
+            id: originGtfsStopId,
+            stopId: originStopId,
+          },
+          gtfsStopSequence: 1,
+        }),
+        new GtfsScheduledTripRegularMovement({
+          stopId: intermediateStopId,
+          positionId: null,
+          arrivalTime: intermediateTime,
+          departureTime: intermediateTime,
+          picksUp: true,
+          dropsOff: true,
+          gtfsIdMetadata: {
+            type: "general",
+            id: intermediateGtfsStopId,
+            stopId: intermediateStopId,
+          },
+          gtfsStopSequence: 2,
         }),
         new GtfsScheduledTripTerminatingMovement({
           stopId: terminusStopId,
