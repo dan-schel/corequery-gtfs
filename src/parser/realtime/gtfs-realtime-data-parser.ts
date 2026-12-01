@@ -3,6 +3,7 @@ import { GtfsBrokenTransfer } from "../../data/gtfs-realtime-transfer.js";
 import type { GtfsScheduleData } from "../../data/gtfs-schedule-data.js";
 import { MutableGtfsTransferMapping } from "../../data/gtfs-transfer-mapping.js";
 import { GtfsUpdatedTrip } from "../../data/trip/updated/gtfs-updated-trip.js";
+import { GtfsReplacedTrip } from "../../data/trip/replaced/gtfs-replaced-trip.js";
 import type { StopGtfsIdMapping } from "../../data/ids/stop-gtfs-id-mapping.js";
 import type { RealtimeDataJson } from "../../data/raw/realtime-data-json.js";
 import { GtfsTripUpdateParser } from "./gtfs-trip-update-parser.js";
@@ -12,6 +13,7 @@ import type { LineRoutesMapping } from "../../data/route/line-routes-mapping.js"
 import type { BonusLinesMapping } from "../../data/route/bonus-lines-mapping.js";
 import type { LineGtfsIdMapping } from "../../data/ids/line-gtfs-id-mapping.js";
 import type { GtfsInterpolationMode } from "../../config/gtfs-config.js";
+import type { GtfsTransfer } from "../../data/gtfs-transfer.js";
 
 export type GtfsRealtimeDataParserFields = {
   readonly timezone: string;
@@ -75,22 +77,52 @@ export class GtfsRealtimeDataParser {
     );
 
     for (const trip of realtimeTrips) {
-      if (trip instanceof GtfsUpdatedTrip && trip.isCancelled) {
-        const transfers = scheduleData.getTransfersForTrip(trip.gtfsTripId);
+      const transfers = scheduleData.getTransfersForTrip(trip.gtfsTripId);
 
-        for (const transfer of transfers) {
-          const brokenTransfer = new GtfsBrokenTransfer(
-            transfer,
-            trip.serviceDay,
-          );
-          const existing = brokenTransfers.forTripId(trip.gtfsTripId);
-          if (!existing.some((x) => x.equals(brokenTransfer))) {
-            brokenTransfers.push(brokenTransfer);
+      for (const transfer of transfers) {
+        if (this._shouldBreakTransfer(trip, transfer)) {
+          const broken = new GtfsBrokenTransfer(transfer, trip.serviceDay);
+
+          // The transfer might've already been broken by the trip on the other
+          // end, so no need to list it twice.
+          const alreadyBroken = brokenTransfers.forTripId(trip.gtfsTripId);
+          if (!alreadyBroken.some((x) => x.equals(broken))) {
+            brokenTransfers.push(broken);
           }
         }
       }
     }
 
     return brokenTransfers.toArray();
+  }
+
+  private _shouldBreakTransfer(trip: GtfsRealtimeTrip, transfer: GtfsTransfer) {
+    // Regardless of the transfer type or its properties, if it was transferring
+    // to or from a cancelled trip, that transfer should be broken.
+    if (trip instanceof GtfsUpdatedTrip && trip.isCancelled) return true;
+
+    // If we were transferring to a trip, but it's origin has now changed, that
+    // transfer is broken.
+    if (
+      transfer.type === "entire-vehicle-forms-service" &&
+      transfer.toTripId === trip.gtfsTripId &&
+      trip instanceof GtfsReplacedTrip &&
+      !trip.isOriginatingAtScheduledStopAndPosition
+    ) {
+      return true;
+    }
+
+    // If we were transferring from a trip, but its terminus has now changed, that
+    // transfer is broken.
+    if (
+      transfer.type === "entire-vehicle-forms-service" &&
+      transfer.fromTripId === trip.gtfsTripId &&
+      trip instanceof GtfsReplacedTrip &&
+      !trip.isTerminatingAtScheduledStopAndPosition
+    ) {
+      return true;
+    }
+
+    return false;
   }
 }

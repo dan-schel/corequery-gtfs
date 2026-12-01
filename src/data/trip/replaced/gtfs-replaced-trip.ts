@@ -89,4 +89,24 @@ export class GtfsReplacedTrip {
     if (index === -1) throw new Error("Movement not found in trip.");
     return index;
   }
+
+  get isOriginatingAtScheduledStopAndPosition() {
+    const originNow = this.origination;
+    const originBefore = this.scheduledTrip.origination;
+
+    return (
+      originNow.stopId === originBefore.stopId &&
+      originNow.currentPositionId === originBefore.positionId
+    );
+  }
+
+  get isTerminatingAtScheduledStopAndPosition() {
+    const terminusNow = this.termination;
+    const terminusBefore = this.scheduledTrip.termination;
+
+    return (
+      terminusNow.stopId === terminusBefore.stopId &&
+      terminusNow.currentPositionId === terminusBefore.positionId
+    );
+  }
 }
