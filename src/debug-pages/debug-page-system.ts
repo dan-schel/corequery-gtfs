@@ -31,7 +31,7 @@ export class DebugPageSystem implements DynamicPageSystem {
   }
 
   private async _getHomePage(): Promise<DynamicPage> {
-    const homePage = new DebugHomePage(this._sourceName);
+    const homePage = new DebugHomePage(this._sourceName, this._gtfsSystem);
     return await homePage.render();
   }
 

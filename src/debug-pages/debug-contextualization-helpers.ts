@@ -36,10 +36,14 @@ export class DebugContextualizationHelpers {
     return `${name} (${positionName})`;
   }
 
-  formatTimestamp(timestamp: number): string {
+  formatGtfsTripUpdateTimestamp(timestamp: number): string {
     const instant =
       GtfsUpdatedTripUpdateParser.parseInstantFromTimestamp(timestamp);
 
+    return this.formatInstant(instant);
+  }
+
+  formatInstant(instant: Temporal.Instant): string {
     return instant.toLocaleString("en-US", {
       timeStyle: "long",
       dateStyle: "medium",

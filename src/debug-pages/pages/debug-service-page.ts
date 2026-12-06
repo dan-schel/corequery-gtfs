@@ -120,7 +120,7 @@ export class DebugServicePage {
         const timestampMatch = l.match(timestampRegex);
         if (timestampMatch != null) {
           const timestamp = parseIntThrow(itsOk(timestampMatch[1]));
-          const context = helper.formatTimestamp(timestamp);
+          const context = helper.formatGtfsTripUpdateTimestamp(timestamp);
 
           if (context != null) {
             return `${l} // ${context}`;
