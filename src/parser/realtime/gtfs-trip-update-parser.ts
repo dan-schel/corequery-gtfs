@@ -61,6 +61,16 @@ export class GtfsTripUpdateParser {
   }
 
   parse(tripUpdate: TripUpdateJson, scheduleData: GtfsScheduleData) {
+    const result = this._parseWithoutAttachingJson(tripUpdate, scheduleData);
+    if (result == null) return result;
+
+    return result.with({ tripUpdateJson: tripUpdate });
+  }
+
+  private _parseWithoutAttachingJson(
+    tripUpdate: TripUpdateJson,
+    scheduleData: GtfsScheduleData,
+  ) {
     const sr = tripUpdate.trip.scheduleRelationship;
 
     if (sr === TRIP_UPDATE_SCHEDULE_RELATIONSHIP_SCHEDULED) {

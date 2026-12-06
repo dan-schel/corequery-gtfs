@@ -1,5 +1,9 @@
-import { assertNever } from "@dan-schel/js-utils";
-import type { DynamicPage, DynamicPageSection } from "../../corequery-types.js";
+import { assertNever, nonNull } from "@dan-schel/js-utils";
+import type {
+  DynamicPage,
+  DynamicPageElement,
+  DynamicPageSection,
+} from "../../corequery-types.js";
 import { GtfsScheduledTrip } from "../../data/trip/scheduled/gtfs-scheduled-trip.js";
 import type { GtfsTrip } from "../../data/trip/types.js";
 import { GtfsAddedTrip } from "../../data/trip/added/gtfs-added-trip.js";
@@ -18,18 +22,22 @@ export class DebugServicePage {
       content: [
         this._renderBasicInfoSection(),
         this._renderTripUpdateSection(),
-      ],
+      ].filter(nonNull),
     });
   }
 
   private _renderBasicInfoSection(): DynamicPageSection {
     return {
       type: "section",
-      title: "Basic Info",
+      title: "Basic info",
       content: [
         {
           type: "field-table",
           fields: [
+            {
+              key: "Trip type",
+              value: this._getTripType(),
+            },
             {
               key: "GTFS Trip ID",
               value: this._trip.gtfsTripId,
@@ -38,28 +46,32 @@ export class DebugServicePage {
               key: "Service Day",
               value: this._serviceDay.toString(),
             },
-            {
-              key: "Trip type",
-              value: this._getTripType(),
-            },
           ],
         },
       ],
     };
   }
 
-  private _renderTripUpdateSection(): DynamicPageSection {
+  private _renderTripUpdateSection(): DynamicPageSection | null {
+    if (this._trip instanceof GtfsScheduledTrip) return null;
+
+    const json = this._trip.tripUpdateJson;
+
+    const content: DynamicPageElement =
+      json != null
+        ? {
+            type: "code-block",
+            text: JSON.stringify(json, null, 2),
+          }
+        : {
+            type: "paragraph",
+            text: "No trip update JSON was attached to this trip.",
+          };
+
     return {
       type: "section",
-      title: "Trip Update",
-      content: [
-        {
-          type: "code-block",
-
-          // TODO: This is incorrect!
-          text: JSON.stringify(this._trip, null, 2),
-        },
-      ],
+      title: "Trip update JSON",
+      content: [content],
     };
   }
 

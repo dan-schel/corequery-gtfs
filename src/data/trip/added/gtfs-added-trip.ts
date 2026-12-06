@@ -3,6 +3,7 @@ import type { GtfsAddedTripMovement } from "./types.js";
 import type { GtfsAddedTripOriginatingMovement } from "./gtfs-added-trip-originating-movement.js";
 import type { GtfsAddedTripTerminatingMovement } from "./gtfs-added-trip-terminating-movement.js";
 import type { Color } from "../../../corequery-types.js";
+import type { TripUpdateJson } from "../../raw/realtime-data-json.js";
 
 type GtfsAddedTripFields = {
   readonly gtfsTripId: string;
@@ -11,6 +12,10 @@ type GtfsAddedTripFields = {
   readonly lineIds: readonly number[];
   readonly serviceTags: readonly number[];
   readonly color: Color | null;
+
+  // Optional, as it's only for debugging, so attaching is best effort (reduces
+  // needing to do it for unit tests, etc.).
+  readonly tripUpdateJson?: TripUpdateJson | null;
 };
 
 export class GtfsAddedTrip {
@@ -21,6 +26,8 @@ export class GtfsAddedTrip {
   readonly serviceTags: readonly number[];
   readonly color: Color | null;
 
+  readonly tripUpdateJson: TripUpdateJson | null;
+
   constructor(fields: GtfsAddedTripFields) {
     this.gtfsTripId = fields.gtfsTripId;
     this.serviceDay = fields.serviceDay;
@@ -28,6 +35,7 @@ export class GtfsAddedTrip {
     this.lineIds = fields.lineIds;
     this.serviceTags = fields.serviceTags;
     this.color = fields.color;
+    this.tripUpdateJson = fields.tripUpdateJson ?? null;
 
     if (this.movements.length < 2) throw new Error("Must have 2+ movements.");
 
