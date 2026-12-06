@@ -190,6 +190,8 @@ export class DebugServicePage {
   }
 
   private _formatTransferCount(count: number): string {
+    if (count === 0) return "None";
+
     return count === 1 ? `1 transfer` : `${count} transfers`;
   }
 
