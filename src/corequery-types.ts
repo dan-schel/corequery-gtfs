@@ -188,12 +188,12 @@ export type DynamicPageSystem = {
   getPage: (systemPath: string) => Promise<DynamicPage | null>;
 };
 
-type DynamicPage = {
+export type DynamicPage = {
   readonly title: string;
   readonly content: readonly DynamicPageElement[];
 };
 
-type DynamicPageElement =
+export type DynamicPageElement =
   | DynamicPageAccordion
   | DynamicPageButton
   | DynamicPageCodeBlock
@@ -201,51 +201,51 @@ type DynamicPageElement =
   | DynamicPageParagraph
   | DynamicPageSection;
 
-type DynamicPageAccordion = {
+export type DynamicPageAccordion = {
   readonly type: "accordion";
   readonly sections: readonly {
     readonly title: string;
     readonly content: DynamicPageElement[];
 
     readonly value?: string | null;
-    readonly valueStyle?: ValueStyle;
+    readonly valueStyle?: DynamicPageValueStyle;
   }[];
 };
 
-type DynamicPageButton = {
+export type DynamicPageButton = {
   readonly type: "button";
   readonly text: string;
   readonly link: DynamicPageLink;
 };
 
-type DynamicPageCodeBlock = {
+export type DynamicPageCodeBlock = {
   readonly type: "code-block";
   readonly text: string;
 };
 
-type DynamicPageFieldTable = {
+export type DynamicPageFieldTable = {
   readonly type: "field-table";
   readonly fields: readonly {
     readonly key: string;
     readonly value: string;
-    readonly valueStyle?: ValueStyle;
+    readonly valueStyle?: DynamicPageValueStyle;
     readonly link?: DynamicPageLink | null;
   }[];
 };
 
-type DynamicPageParagraph = {
+export type DynamicPageParagraph = {
   readonly type: "paragraph";
   readonly text: string;
   readonly isMarkdown?: boolean;
 };
 
-type DynamicPageSection = {
+export type DynamicPageSection = {
   readonly type: "section";
   readonly title: string;
   readonly content: DynamicPageElement[];
 };
 
-type DynamicPageLink =
+export type DynamicPageLink =
   | { readonly type: "system-path"; readonly systemPath: string }
   | {
       readonly type: "service";
@@ -253,7 +253,7 @@ type DynamicPageLink =
       readonly intrasourceId: string;
     };
 
-type ValueStyle =
+export type DynamicPageValueStyle =
   | "text"
   | "code"
   | "info-pill"

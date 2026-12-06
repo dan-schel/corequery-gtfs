@@ -22,6 +22,7 @@ import { GtfsUpdatedTrip } from "./data/trip/updated/gtfs-updated-trip.js";
 import { ServiceConversionIterator } from "./conversion/service-conversion-iterator.js";
 import { GtfsAddedTrip } from "./data/trip/added/gtfs-added-trip.js";
 import { GtfsReplacedTrip } from "./data/trip/replaced/gtfs-replaced-trip.js";
+import { DebugPageSystem } from "./debug-pages/debug-page-system.js";
 
 export type GtfsTimeRounding = "no-rounding" | "nearest-minute";
 
@@ -233,10 +234,10 @@ export class GtfsServiceSource<
   }
 
   get debugPageSystemPath() {
-    return "home";
+    return DebugPageSystem.HOME;
   }
 
   getDebugPageSystem(): DynamicPageSystem {
-    return { getPage: () => Promise.resolve(null) };
+    return new DebugPageSystem();
   }
 }
