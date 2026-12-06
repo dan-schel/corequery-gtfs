@@ -28,6 +28,7 @@ export class DebugServicePage {
       title: this._trip.gtfsTripId,
       content: [
         this._renderBasicInfoSection(),
+        this._renderTransfersSection(),
         this._renderTripUpdateSection(),
       ].filter(nonNull),
     });
@@ -46,14 +47,27 @@ export class DebugServicePage {
               value: this._getTripType(),
             },
             {
-              key: "GTFS Trip ID",
+              key: "GTFS trip ID",
               value: this._trip.gtfsTripId,
             },
             {
-              key: "Service Day",
+              key: "Service day",
               value: this._serviceDay.toString(),
             },
           ],
+        },
+      ],
+    };
+  }
+
+  private _renderTransfersSection(): DynamicPageSection | null {
+    return {
+      type: "section",
+      title: "Transfers",
+      content: [
+        {
+          type: "paragraph",
+          text: "Transfer information goes here.",
         },
       ],
     };
