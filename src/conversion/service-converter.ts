@@ -33,6 +33,7 @@ import { ServiceTimeRounder } from "./service-time-rounder.js";
 import { GtfsScheduledTripOriginatingMovement } from "../data/trip/scheduled/gtfs-scheduled-trip-originating-movement.js";
 import { GtfsScheduledTripRegularMovement } from "../data/trip/scheduled/gtfs-scheduled-trip-regular-movement.js";
 import { GtfsScheduledTripTerminatingMovement } from "../data/trip/scheduled/gtfs-scheduled-trip-terminating-movement.js";
+import { DebugPageSystem } from "../debug-pages/debug-page-system.js";
 
 export type ServiceConverterFields<
   CorequeryDepartureClass,
@@ -258,11 +259,12 @@ export class ServiceConverter<
     serviceDay: Temporal.PlainDate,
     timezone: string,
   ): CorequeryServiceClass {
-    const id = new CorequeryIntrasourceId(trip.gtfsTripId, serviceDay);
+    const tripId = trip.gtfsTripId;
+    const id = new CorequeryIntrasourceId(tripId, serviceDay).toString();
 
     return this._buildService({
       sourceId: this._sourceId,
-      intrasourceId: id.toString(),
+      intrasourceId: id,
 
       lineIds: trip.lineIds,
       tags: this._buildTags(new Set(trip.serviceTags)),
@@ -275,11 +277,14 @@ export class ServiceConverter<
       isCancelled: false,
 
       connections: this._convertConnections(trip, serviceDay),
+
+      debugPageSystemPath: DebugPageSystem.getSystemPathForServiceDebugPage(id),
     });
   }
 
   convertUpdatedTrip(trip: GtfsUpdatedTrip): CorequeryServiceClass {
-    const id = new CorequeryIntrasourceId(trip.gtfsTripId, trip.serviceDay);
+    const tripId = trip.gtfsTripId;
+    const id = new CorequeryIntrasourceId(tripId, trip.serviceDay).toString();
 
     return this._buildService({
       sourceId: this._sourceId,
@@ -296,11 +301,14 @@ export class ServiceConverter<
       isCancelled: trip.isCancelled,
 
       connections: this._convertConnections(trip, trip.serviceDay),
+
+      debugPageSystemPath: DebugPageSystem.getSystemPathForServiceDebugPage(id),
     });
   }
 
   convertAddedTrip(trip: GtfsAddedTrip): CorequeryServiceClass {
-    const id = new CorequeryIntrasourceId(trip.gtfsTripId, trip.serviceDay);
+    const tripId = trip.gtfsTripId;
+    const id = new CorequeryIntrasourceId(tripId, trip.serviceDay).toString();
 
     return this._buildService({
       sourceId: this._sourceId,
@@ -317,11 +325,14 @@ export class ServiceConverter<
       isCancelled: false,
 
       connections: this._convertConnections(trip, trip.serviceDay),
+
+      debugPageSystemPath: DebugPageSystem.getSystemPathForServiceDebugPage(id),
     });
   }
 
   convertReplacedTrip(trip: GtfsReplacedTrip): CorequeryServiceClass {
-    const id = new CorequeryIntrasourceId(trip.gtfsTripId, trip.serviceDay);
+    const tripId = trip.gtfsTripId;
+    const id = new CorequeryIntrasourceId(tripId, trip.serviceDay).toString();
 
     return this._buildService({
       sourceId: this._sourceId,
@@ -338,6 +349,8 @@ export class ServiceConverter<
       isCancelled: false,
 
       connections: this._convertConnections(trip, trip.serviceDay),
+
+      debugPageSystemPath: DebugPageSystem.getSystemPathForServiceDebugPage(id),
     });
   }
 

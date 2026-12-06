@@ -1,5 +1,8 @@
 import { GtfsRealtimeData } from "../../data/gtfs-realtime-data.js";
-import { GtfsBrokenTransfer } from "../../data/gtfs-realtime-transfer.js";
+import {
+  GtfsBrokenTransfer,
+  type GtfsBrokenTransferReason,
+} from "../../data/gtfs-realtime-transfer.js";
 import type { GtfsScheduleData } from "../../data/gtfs-schedule-data.js";
 import { MutableGtfsTransferMapping } from "../../data/gtfs-transfer-mapping.js";
 import { GtfsUpdatedTrip } from "../../data/trip/updated/gtfs-updated-trip.js";
@@ -80,8 +83,14 @@ export class GtfsRealtimeDataParser {
       const transfers = scheduleData.getTransfersForTrip(trip.gtfsTripId);
 
       for (const transfer of transfers) {
-        if (this._shouldBreakTransfer(trip, transfer)) {
-          const broken = new GtfsBrokenTransfer(transfer, trip.serviceDay);
+        const reason = this._findReasonToBreakTransfer(trip, transfer);
+
+        if (reason != null) {
+          const broken = new GtfsBrokenTransfer(
+            transfer,
+            trip.serviceDay,
+            reason,
+          );
 
           // The transfer might've already been broken by the trip on the other
           // end, so no need to list it twice.
@@ -96,33 +105,41 @@ export class GtfsRealtimeDataParser {
     return brokenTransfers.toArray();
   }
 
-  private _shouldBreakTransfer(trip: GtfsRealtimeTrip, transfer: GtfsTransfer) {
+  private _findReasonToBreakTransfer(
+    trip: GtfsRealtimeTrip,
+    transfer: GtfsTransfer,
+  ): GtfsBrokenTransferReason | null {
     // Regardless of the transfer type or its properties, if it was transferring
     // to or from a cancelled trip, that transfer should be broken.
-    if (trip instanceof GtfsUpdatedTrip && trip.isCancelled) return true;
+    if (trip instanceof GtfsUpdatedTrip && trip.isCancelled) {
+      return "trip-cancelled";
+    }
 
     // If we were transferring to a trip, but it's origin has now changed, that
     // transfer is broken.
+    //
+    // TODO: Should the transfer be upheld if both services have changed to
+    // match, even though technically both would differ from their schedules?
     if (
       transfer.type === "entire-vehicle-forms-service" &&
       transfer.toTripId === trip.gtfsTripId &&
       trip instanceof GtfsReplacedTrip &&
       !trip.isOriginatingAtScheduledStopAndPosition
     ) {
-      return true;
+      return "connecting-stop-or-position-changed";
     }
 
-    // If we were transferring from a trip, but its terminus has now changed, that
-    // transfer is broken.
+    // If we were transferring from a trip, but its terminus has now changed,
+    // that transfer is broken.
     if (
       transfer.type === "entire-vehicle-forms-service" &&
       transfer.fromTripId === trip.gtfsTripId &&
       trip instanceof GtfsReplacedTrip &&
       !trip.isTerminatingAtScheduledStopAndPosition
     ) {
-      return true;
+      return "connecting-stop-or-position-changed";
     }
 
-    return false;
+    return null;
   }
 }

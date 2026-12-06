@@ -16,6 +16,9 @@ import type {
 import type { GtfsScheduledTrip } from "../data/trip/scheduled/gtfs-scheduled-trip.js";
 import type { GtfsUpdatedTripMovement } from "../data/trip/updated/types.js";
 
+export type GtfsParsingError =
+  GtfsScheduleParsingError | GtfsRealtimeDataParsingError;
+
 export type GtfsScheduleParsingError =
   GtfsCalendarParsingError | GtfsTripParsingError;
 
@@ -99,6 +102,8 @@ export type GtfsScheduledTripIdentificationError =
 
 export class DuplicateCalendarIdError {
   readonly type = "duplicate-calendar";
+  readonly severity = "error";
+
   constructor(readonly subsequentRowWithDuplicateId: CalendarCsvRow) {}
 
   formatDebugMessage() {
@@ -108,6 +113,8 @@ export class DuplicateCalendarIdError {
 
 export class InvalidCalendarDateRangeError {
   readonly type = "invalid-calendar-date-range";
+  readonly severity = "error";
+
   constructor(readonly row: CalendarCsvRow) {}
 
   formatDebugMessage() {
@@ -117,6 +124,8 @@ export class InvalidCalendarDateRangeError {
 
 export class UnexpectedCalendarDateExceptionTypeError {
   readonly type = "unexpected-calendar-date-exception-type";
+  readonly severity = "error";
+
   constructor(readonly row: CalendarDatesCsvRow) {}
 
   formatDebugMessage() {
@@ -126,15 +135,19 @@ export class UnexpectedCalendarDateExceptionTypeError {
 
 export class MultipleExceptionsForSameDateError {
   readonly type = "multiple-exceptions-for-same-date";
+  readonly severity = "info";
+
   constructor(readonly subsequentRowForSameDate: CalendarDatesCsvRow) {}
 
   formatDebugMessage() {
-    return `[LOGGING, NOT AN ERROR] Calendar with ID "${this.subsequentRowForSameDate.service_id}" has multiple exceptions on the same date "${this.subsequentRowForSameDate.date.toString()}".`;
+    return `Calendar with ID "${this.subsequentRowForSameDate.service_id}" has multiple exceptions on the same date "${this.subsequentRowForSameDate.date.toString()}".`;
   }
 }
 
 export class StopTimeReferencesNonExistentTripError {
   readonly type = "stop-time-references-non-existent-trip";
+  readonly severity = "error";
+
   constructor(readonly stopTime: StopTimesCsvRow) {}
 
   formatDebugMessage() {
@@ -144,6 +157,8 @@ export class StopTimeReferencesNonExistentTripError {
 
 export class DuplicateTripIdError {
   readonly type = "duplicate-trip-id";
+  readonly severity = "error";
+
   constructor(readonly subsequentRowWithDuplicateId: TripsCsvRow) {}
 
   formatDebugMessage() {
@@ -153,6 +168,8 @@ export class DuplicateTripIdError {
 
 export class TripReferencesNonExistentCalendarError {
   readonly type = "trip-references-non-existent-calendar";
+  readonly severity = "error";
+
   constructor(readonly trip: TripsCsvRow) {}
 
   formatDebugMessage() {
@@ -162,6 +179,8 @@ export class TripReferencesNonExistentCalendarError {
 
 export class TripReferencesUnmappedRouteIdError {
   readonly type = "trip-references-unmapped-route-id";
+  readonly severity = "error";
+
   constructor(readonly trip: TripsCsvRow) {}
 
   formatDebugMessage() {
@@ -171,6 +190,8 @@ export class TripReferencesUnmappedRouteIdError {
 
 export class StopTimeReferencesUnmappedStopIdError {
   readonly type = "stop-time-references-unmapped-stop-id";
+  readonly severity = "error";
+
   constructor(readonly stopTime: StopTimesCsvRow) {}
 
   formatDebugMessage() {
@@ -180,24 +201,30 @@ export class StopTimeReferencesUnmappedStopIdError {
 
 export class UnexpectedPickupTypeError {
   readonly type = "unexpected-pickup-type";
+  readonly severity = "info";
+
   constructor(readonly stopTime: StopTimesCsvRow) {}
 
   formatDebugMessage() {
-    return `[LOGGING, NOT AN ERROR] Stop time on trip "${this.stopTime.trip_id}" at GTFS stop ID "${this.stopTime.stop_id}" has unexpected pickup_type "${this.stopTime.pickup_type}".`;
+    return `Stop time on trip "${this.stopTime.trip_id}" at GTFS stop ID "${this.stopTime.stop_id}" has unexpected pickup_type "${this.stopTime.pickup_type}".`;
   }
 }
 
 export class UnexpectedDropOffTypeError {
   readonly type = "unexpected-drop-off-type";
+  readonly severity = "info";
+
   constructor(readonly stopTime: StopTimesCsvRow) {}
 
   formatDebugMessage() {
-    return `[LOGGING, NOT AN ERROR] Stop time on trip "${this.stopTime.trip_id}" at GTFS stop ID "${this.stopTime.stop_id}" has unexpected drop_off_type "${this.stopTime.drop_off_type}".`;
+    return `Stop time on trip "${this.stopTime.trip_id}" at GTFS stop ID "${this.stopTime.stop_id}" has unexpected drop_off_type "${this.stopTime.drop_off_type}".`;
   }
 }
 
 export class InvalidStopSequenceError {
   readonly type = "invalid-stop-sequence";
+  readonly severity = "error";
+
   constructor(readonly stopTimes: StopTimesCsv) {}
 
   formatDebugMessage() {
@@ -207,6 +234,8 @@ export class InvalidStopSequenceError {
 
 export class MultipleStopSequencesError {
   readonly type = "multiple-stop-sequences";
+  readonly severity = "error";
+
   constructor(readonly stopTimes: StopTimesCsv) {}
 
   formatDebugMessage() {
@@ -216,6 +245,8 @@ export class MultipleStopSequencesError {
 
 export class NoMatchingRouteError {
   readonly type = "no-matching-route";
+  readonly severity = "error";
+
   constructor(readonly stopIds: readonly number[]) {}
 
   formatDebugMessage() {
@@ -225,6 +256,8 @@ export class NoMatchingRouteError {
 
 export class TransferReferencesNonExistentTrip {
   readonly type = "transfer-references-non-existent-trip";
+  readonly severity = "error";
+
   constructor(
     readonly transfer: TransfersCsvRow,
     readonly field: "from_trip_id" | "to_trip_id",
@@ -237,6 +270,8 @@ export class TransferReferencesNonExistentTrip {
 
 export class TransferIsNotFromTerminusError {
   readonly type = "transfer-is-not-from-terminus";
+  readonly severity = "error";
+
   constructor(
     readonly transfer: TransfersCsvRow,
     readonly fromTrip: GtfsScheduledTrip,
@@ -249,6 +284,8 @@ export class TransferIsNotFromTerminusError {
 
 export class TransferIsNotToOriginError {
   readonly type = "transfer-is-not-to-origin";
+  readonly severity = "error";
+
   constructor(
     readonly transfer: TransfersCsvRow,
     readonly toTrip: GtfsScheduledTrip,
@@ -261,6 +298,8 @@ export class TransferIsNotToOriginError {
 
 export class TransferReferencesTripAlreadyConnectedError {
   readonly type = "transfer-references-trip-already-connected";
+  readonly severity = "error";
+
   constructor(
     readonly transfer: TransfersCsvRow,
     readonly tripWithExistingConnection: GtfsScheduledTrip,
@@ -273,6 +312,8 @@ export class TransferReferencesTripAlreadyConnectedError {
 
 export class TransferIsNotInSeatTransferError {
   readonly type = "transfer-is-not-in-seat-transfer";
+  readonly severity = "error";
+
   constructor(readonly transfer: TransfersCsvRow) {}
 
   formatDebugMessage() {
@@ -282,6 +323,8 @@ export class TransferIsNotInSeatTransferError {
 
 export class TransferIsNotSameStopAndPositionError {
   readonly type = "transfer-is-not-same-stop-and-position";
+  readonly severity = "error";
+
   constructor(readonly transfer: TransfersCsvRow) {}
 
   formatDebugMessage() {
@@ -291,15 +334,19 @@ export class TransferIsNotSameStopAndPositionError {
 
 export class TransferCrossesCalendarsError {
   readonly type = "transfer-crosses-calendars";
+  readonly severity = "info";
+
   constructor(readonly transfer: TransfersCsvRow) {}
 
   formatDebugMessage() {
-    return `[LOGGING, NOT AN ERROR] Transfer made from trip "${this.transfer.from_trip_id}" to trip "${this.transfer.to_trip_id}", which aren't on the same calendar.`;
+    return `Transfer made from trip "${this.transfer.from_trip_id}" to trip "${this.transfer.to_trip_id}", which aren't on the same calendar.`;
   }
 }
 
 export class TransferRequiresTimeTravelError {
   readonly type = "transfer-requires-time-travel";
+  readonly severity = "error";
+
   constructor(readonly transfer: TransfersCsvRow) {}
 
   formatDebugMessage() {
@@ -309,6 +356,8 @@ export class TransferRequiresTimeTravelError {
 
 export class NecessaryFieldNotSuppliedForAddedTripError {
   readonly type = "necessary-field-not-supplied-for-added-trip";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly field: "tripId" | "routeId" | "startDate",
@@ -321,6 +370,8 @@ export class NecessaryFieldNotSuppliedForAddedTripError {
 
 export class AddedTripIdDuplicatesScheduledTripIdError {
   readonly type = "added-trip-id-duplicates-scheduled-trip-id";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly tripId: string,
@@ -333,6 +384,8 @@ export class AddedTripIdDuplicatesScheduledTripIdError {
 
 export class AddedTripStopTimeUpdateMissingTimeError {
   readonly type = "added-trip-stop-time-update-missing-time";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly stopTimeUpdateEntry: StopTimeUpdateJson,
@@ -345,6 +398,8 @@ export class AddedTripStopTimeUpdateMissingTimeError {
 
 export class AddedTripReferencesUnmappedRouteIdError {
   readonly type = "trip-references-unmapped-route-id";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly gtfsRouteId: string,
@@ -357,6 +412,8 @@ export class AddedTripReferencesUnmappedRouteIdError {
 
 export class NonSequentialStopTimeUpdateEntryError {
   readonly type = "non-sequential-stop-time-update-entry";
+  readonly severity = "info";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly stopTimeUpdateEntry: StopTimeUpdateJson,
@@ -364,12 +421,14 @@ export class NonSequentialStopTimeUpdateEntryError {
   ) {}
 
   formatDebugMessage() {
-    return `[LOGGING, NOT AN ERROR] Stop time updates on trip update "${this.tripUpdate.trip.tripId}" did not form a regular sequence.`;
+    return `Stop time updates on trip update "${this.tripUpdate.trip.tripId}" did not form a regular sequence.`;
   }
 }
 
 export class NoStopTimeUpdateFieldGivenError {
   readonly type = "no-stop-time-update-field-given";
+  readonly severity = "error";
+
   constructor(readonly tripUpdate: TripUpdateJson) {}
 
   formatDebugMessage() {
@@ -379,6 +438,8 @@ export class NoStopTimeUpdateFieldGivenError {
 
 export class UnsupportedStopTimeUpdateEntryScheduleRelationshipError {
   readonly type = "unsupported-stop-time-update-entry-schedule-relationship";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly stopTimeUpdateEntry: StopTimeUpdateJson,
@@ -391,6 +452,8 @@ export class UnsupportedStopTimeUpdateEntryScheduleRelationshipError {
 
 export class NecessaryFieldNotInStopTimeUpdateEntryError {
   readonly type = "necessary-field-not-in-stop-time-update-entry";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly stopTimeUpdateEntry: StopTimeUpdateJson,
@@ -404,6 +467,8 @@ export class NecessaryFieldNotInStopTimeUpdateEntryError {
 
 export class StopTimeUpdateEntryReferencesUnmappedStopIdError {
   readonly type = "stop-time-update-entry-references-unmapped-stop-id";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly stopTimeUpdateEntry: StopTimeUpdateJson,
@@ -417,6 +482,8 @@ export class StopTimeUpdateEntryReferencesUnmappedStopIdError {
 export class StopTimeUpdateEntryReferencesNonExistentStopSequenceError {
   readonly type =
     "stop-time-update-entry-references-non-existent-stop-sequence";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly stopTimeUpdateEntry: StopTimeUpdateJson,
@@ -430,6 +497,8 @@ export class StopTimeUpdateEntryReferencesNonExistentStopSequenceError {
 
 export class MultipleStopTimeUpdateEntriesForSameMovementIndexError {
   readonly type = "multiple-stop-time-update-entries-for-same-movement-index";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly stopTimeUpdateEntry: StopTimeUpdateJson,
@@ -446,6 +515,8 @@ export class MultipleStopTimeUpdateEntriesForSameMovementIndexError {
 // but the entire stop.
 export class StopTimeUpdateEntryChangesStopError {
   readonly type = "stop-time-update-entry-changes-stop";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly stopTimeUpdateEntry: StopTimeUpdateJson,
@@ -460,6 +531,8 @@ export class StopTimeUpdateEntryChangesStopError {
 
 export class NeitherTimeNorDelayGivenError {
   readonly type = "neither-time-nor-delay-given";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly stopTimeUpdateEntry: StopTimeUpdateJson,
@@ -473,6 +546,8 @@ export class NeitherTimeNorDelayGivenError {
 
 export class TimeAndDelayDisagreeWithEachOtherError {
   readonly type = "time-and-delay-disagree-with-each-other";
+  readonly severity = "info";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly stopTimeUpdateEntry: StopTimeUpdateJson,
@@ -482,12 +557,14 @@ export class TimeAndDelayDisagreeWithEachOtherError {
   ) {}
 
   formatDebugMessage() {
-    return `[LOGGING, NOT AN ERROR] Time and delay value disagree on trip update "${this.tripUpdate.trip.tripId}" at stop "${this.stopTimeUpdateEntry.stopId}".`;
+    return `Time and delay value disagree on trip update "${this.tripUpdate.trip.tripId}" at stop "${this.stopTimeUpdateEntry.stopId}".`;
   }
 }
 
 export class NeitherArrivalNorDepartureGivenError {
   readonly type = "neither-arrival-nor-departure-given";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly stopTimeUpdateEntry: StopTimeUpdateJson,
@@ -500,6 +577,8 @@ export class NeitherArrivalNorDepartureGivenError {
 
 export class KnownDepartureTimesEntailTimeTravelError {
   readonly type = "known-departure-times-entail-time-travel";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly movements: readonly GtfsUpdatedTripMovement[],
@@ -512,6 +591,8 @@ export class KnownDepartureTimesEntailTimeTravelError {
 
 export class TooFewSurvivingServicingMovementsError {
   readonly type = "too-few-surviving-servicing-movements";
+  readonly severity = "error";
+
   constructor(
     readonly tripUpdate: TripUpdateJson,
     readonly survivingMovements: GtfsUpdatedTripMovement[],
@@ -527,6 +608,8 @@ export class TooFewSurvivingServicingMovementsError {
 // methods of identifying the trip yet.
 export class NecessaryFieldNotInTripDescriptorError {
   readonly type = "necessary-field-not-in-trip-descriptor";
+  readonly severity = "error";
+
   constructor(
     readonly tripDescriptor: TripDescriptorJson,
     readonly field: "tripId" | "startDate",
@@ -539,6 +622,8 @@ export class NecessaryFieldNotInTripDescriptorError {
 
 export class TripDescriptorReferencesNonExistentTripIdError {
   readonly type = "trip-descriptor-references-non-existent-trip-id";
+  readonly severity = "error";
+
   constructor(readonly tripDescriptor: TripDescriptorJson) {}
 
   formatDebugMessage() {
@@ -548,6 +633,8 @@ export class TripDescriptorReferencesNonExistentTripIdError {
 
 export class TripDoesNotOccurOnStartDateError {
   readonly type = "trip-does-not-occur-on-start-date";
+  readonly severity = "error";
+
   constructor(
     readonly tripDescriptor: TripDescriptorJson,
     readonly trip: GtfsScheduledTrip,
@@ -561,18 +648,22 @@ export class TripDoesNotOccurOnStartDateError {
 export class TripDescriptorStartTimeDoesNotMatchTripOriginStopTimeError {
   readonly type =
     "trip-descriptor-start-time-does-not-match-trip-origin-stop-time";
+  readonly severity = "info";
+
   constructor(
     readonly tripDescriptor: TripDescriptorJson,
     readonly trip: GtfsScheduledTrip,
   ) {}
 
   formatDebugMessage() {
-    return `[LOGGING, NOT AN ERROR] Start time given on trip descriptor for trip "${this.tripDescriptor.tripId}" does not match the origin time on the schedule.`;
+    return `Start time given on trip descriptor for trip "${this.tripDescriptor.tripId}" does not match the origin time on the schedule.`;
   }
 }
 
 export class UnsupportedTripUpdateScheduleRelationshipError {
   readonly type = "unsupported-trip-update-schedule-relationship";
+  readonly severity = "error";
+
   constructor(readonly tripUpdate: TripUpdateJson) {}
 
   formatDebugMessage() {

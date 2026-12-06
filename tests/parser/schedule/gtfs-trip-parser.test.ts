@@ -35,7 +35,7 @@ describe("GtfsTripParser", () => {
     ]),
   );
 
-  const LINE_ROUTES_MAPPING = LineRoutesMapping.build({
+  const LINE_ROUTES_MAPPING = LineRoutesMapping.simple({
     [LINE_ID]: [
       {
         color: "blue",

@@ -18,7 +18,7 @@ describe("GtfsRouteMatcher", () => {
   const LINE_ID = 1;
   const BONUS_LINE_ID = 2;
 
-  const LINE_ROUTES_MAPPING = LineRoutesMapping.build({
+  const LINE_ROUTES_MAPPING = LineRoutesMapping.simple({
     [LINE_ID]: [
       {
         color: "red",
@@ -35,7 +35,7 @@ describe("GtfsRouteMatcher", () => {
   const NO_BONUS_LINES = BonusLinesMapping.build({});
 
   it("matches the shortest compatible route and injects passing movements", () => {
-    const lineRoutesMapping = LineRoutesMapping.build({
+    const lineRoutesMapping = LineRoutesMapping.simple({
       [LINE_ID]: [
         {
           color: "red",
@@ -102,7 +102,7 @@ describe("GtfsRouteMatcher", () => {
   });
 
   it("applies bonus lines to trips matching both lines' routes", () => {
-    const lineRoutesMapping = LineRoutesMapping.build({
+    const lineRoutesMapping = LineRoutesMapping.simple({
       [LINE_ID]: [
         {
           color: "blue",
@@ -145,7 +145,7 @@ describe("GtfsRouteMatcher", () => {
   });
 
   it("replaces the mapped line with bonus lines when in replace mode", () => {
-    const lineRoutesMapping = LineRoutesMapping.build({
+    const lineRoutesMapping = LineRoutesMapping.simple({
       [LINE_ID]: [
         {
           color: "blue",
@@ -188,7 +188,7 @@ describe("GtfsRouteMatcher", () => {
   });
 
   it("does not remove the mapped line when in replace mode if no bonus lines match", () => {
-    const lineRoutesMapping = LineRoutesMapping.build({
+    const lineRoutesMapping = LineRoutesMapping.simple({
       [LINE_ID]: [
         {
           color: "blue",

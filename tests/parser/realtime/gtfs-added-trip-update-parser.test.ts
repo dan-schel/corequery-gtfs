@@ -36,7 +36,7 @@ const LINE_GTFS_ID_MAPPING = new LineGtfsIdMapping(
   new Map([[LINE_ID, LineGtfsIdCollection.simple(LINE_ID, "route-1")]]),
 );
 
-const LINE_ROUTES_MAPPING = LineRoutesMapping.build({
+const LINE_ROUTES_MAPPING = LineRoutesMapping.simple({
   [LINE_ID]: [
     {
       color: "blue",
@@ -110,7 +110,7 @@ describe("GtfsAddedTripUpdateParser", () => {
 
   it("infers scheduled times from delay values", () => {
     const errors: GtfsAddedTripUpdateParsingError[] = [];
-    const lineRoutesMapping = LineRoutesMapping.build({
+    const lineRoutesMapping = LineRoutesMapping.simple({
       [LINE_ID]: [
         {
           color: "blue",
@@ -192,7 +192,7 @@ describe("GtfsAddedTripUpdateParser", () => {
 
   it("applies stop_time_properties pickup and drop-off types", () => {
     const errors: GtfsAddedTripUpdateParsingError[] = [];
-    const lineRoutesMapping = LineRoutesMapping.build({
+    const lineRoutesMapping = LineRoutesMapping.simple({
       [LINE_ID]: [
         {
           color: "blue",
@@ -254,7 +254,7 @@ describe("GtfsAddedTripUpdateParser", () => {
   });
 
   it("defaults missing types to available and ignores unsupported stop time properties", () => {
-    const lineRoutesMapping = LineRoutesMapping.build({
+    const lineRoutesMapping = LineRoutesMapping.simple({
       [LINE_ID]: [
         {
           color: "blue",
@@ -443,7 +443,7 @@ describe("GtfsAddedTripUpdateParser", () => {
 
   it("injects passing movements for stops not serviced on the route", () => {
     const errors: GtfsAddedTripUpdateParsingError[] = [];
-    const lineRoutesMapping = LineRoutesMapping.build({
+    const lineRoutesMapping = LineRoutesMapping.simple({
       [LINE_ID]: [
         {
           color: "blue",
@@ -497,7 +497,7 @@ describe("GtfsAddedTripUpdateParser", () => {
 
   it("applies bonus line IDs and service tags", () => {
     const errors: GtfsAddedTripUpdateParsingError[] = [];
-    const lineRoutesMapping = LineRoutesMapping.build({
+    const lineRoutesMapping = LineRoutesMapping.simple({
       [LINE_ID]: [
         {
           color: "blue",

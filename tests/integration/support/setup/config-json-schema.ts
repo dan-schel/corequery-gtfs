@@ -1,6 +1,7 @@
 import z from "zod";
 import { intStringSchema } from "../zod.js";
 import type { GtfsConfig } from "../../../../src/config/index.js";
+import { generateServiceTagSuccessionFunction } from "./generate-apply-service-tag-succession-function.js";
 
 const lineGtfsIdsSchema = z.record(
   intStringSchema,
@@ -61,11 +62,21 @@ const timezoneConfigSchema = z.object({
 
 const interpolationModeSchema = z.enum(["follow-spec", "lerp"]);
 
-export const configJsonSchema: z.ZodType<GtfsConfig> = z.object({
-  lineGtfsIds: lineGtfsIdsSchema,
-  stopGtfsIds: stopGtfsIdsSchema,
-  lineRoutesMapping: lineRoutesMappingSchema,
-  bonusLinesMapping: bonusLinesMappingSchema.optional(),
-  timezoneConfig: timezoneConfigSchema,
-  interpolationMode: interpolationModeSchema.optional(),
-});
+const tagSuccessionMappingSchema = z.record(z.number(), z.number().array());
+
+export const configJsonSchema: z.ZodType<GtfsConfig> = z
+  .object({
+    lineGtfsIds: lineGtfsIdsSchema,
+    stopGtfsIds: stopGtfsIdsSchema,
+    lineRoutesMapping: lineRoutesMappingSchema,
+    bonusLinesMapping: bonusLinesMappingSchema.optional(),
+    timezoneConfig: timezoneConfigSchema,
+    interpolationMode: interpolationModeSchema.optional(),
+    tagSuccessionMapping: tagSuccessionMappingSchema,
+  })
+  .transform((x) => ({
+    ...x,
+    applyServiceTagSuccession: generateServiceTagSuccessionFunction(
+      x.tagSuccessionMapping,
+    ),
+  }));

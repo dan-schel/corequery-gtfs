@@ -42,7 +42,9 @@ export async function setupIntegrationTest(dirname: string) {
 
   const source: IntegrationTestServiceSource = new GtfsServiceSource({
     sourceId: "integration-test",
+    name: "Integration Test",
     gtfsSystem: system,
+
     departureIterationLimitHours: null,
 
     buildDeparture: (fields) => fields,

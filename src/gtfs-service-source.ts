@@ -3,6 +3,7 @@ import type {
   DepartureFields,
   DeparturesIterationDirection,
   DeparturesIterator,
+  DynamicPageSystem,
   EntireVehicleFormsServiceConnectionFields,
   GenericServiceConnectionFields,
   LightweightDeparture,
@@ -21,6 +22,7 @@ import { GtfsUpdatedTrip } from "./data/trip/updated/gtfs-updated-trip.js";
 import { ServiceConversionIterator } from "./conversion/service-conversion-iterator.js";
 import { GtfsAddedTrip } from "./data/trip/added/gtfs-added-trip.js";
 import { GtfsReplacedTrip } from "./data/trip/replaced/gtfs-replaced-trip.js";
+import { DebugPageSystem } from "./debug-pages/debug-page-system.js";
 
 export type GtfsTimeRounding = "no-rounding" | "nearest-minute";
 
@@ -36,6 +38,7 @@ type GtfsServiceSourceFields<
   CorequeryGenericServiceConnectionClass,
 > = {
   readonly sourceId: string;
+  readonly name: string;
   readonly gtfsSystem: GtfsSystem;
 
   readonly departureIterationLimitHours: number | null;
@@ -105,6 +108,7 @@ export class GtfsServiceSource<
   >
 > {
   readonly sourceId: string;
+  readonly name: string;
   readonly gtfsSystem: GtfsSystem;
 
   readonly departureIterationLimitHours: number | null;
@@ -135,6 +139,7 @@ export class GtfsServiceSource<
     >,
   ) {
     this.sourceId = fields.sourceId;
+    this.name = fields.name;
     this.gtfsSystem = fields.gtfsSystem;
 
     this.departureIterationLimitHours = fields.departureIterationLimitHours;
@@ -226,5 +231,13 @@ export class GtfsServiceSource<
       CorequeryEntireVehicleFormsServiceConnectionClass,
       CorequeryGenericServiceConnectionClass
     >(iterator, this._converter, feed.timezoneConfig.timezone);
+  }
+
+  get debugPageSystemPath() {
+    return DebugPageSystem.HOME;
+  }
+
+  getDebugPageSystem(): DynamicPageSystem {
+    return new DebugPageSystem(this.sourceId, this.name, this.gtfsSystem);
   }
 }

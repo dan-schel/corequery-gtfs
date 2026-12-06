@@ -7,6 +7,8 @@ export type ServiceSource<
   CorequeryLightweightDeparture,
 > = {
   readonly sourceId: string;
+  readonly name: string;
+  readonly debugPageSystemPath: string | null;
 
   getService: (intrasourceId: string) => Promise<CorequeryServiceClass | null>;
 
@@ -18,6 +20,8 @@ export type ServiceSource<
     CorequeryDepartureClass,
     CorequeryLightweightDeparture
   >;
+
+  getDebugPageSystem: () => DynamicPageSystem;
 };
 
 export type DeparturesIterator<
@@ -80,6 +84,8 @@ export type ServiceFields<
     CorequeryEntireVehicleFormsServiceConnectionClass,
     CorequeryGenericServiceConnectionClass
   >[];
+
+  readonly debugPageSystemPath: string | null;
 };
 
 // This is probably the dumbest code you've ever seen, but you've gotta admire
@@ -177,3 +183,80 @@ type ServiceLiveDataType = "scheduled" | "updated" | "added";
 
 type ServiceTimeType =
   "scheduled-time" | "provided-live-time" | "interpolated-live-time";
+
+export type DynamicPageSystem = {
+  getPage: (systemPath: string) => Promise<DynamicPage | null>;
+};
+
+export type DynamicPage = {
+  readonly title: string;
+  readonly content: readonly DynamicPageElement[];
+};
+
+export type DynamicPageElement =
+  | DynamicPageAccordion
+  | DynamicPageButton
+  | DynamicPageCodeBlock
+  | DynamicPageFieldTable
+  | DynamicPageParagraph
+  | DynamicPageSection;
+
+type DynamicPageAccordion = {
+  readonly type: "accordion";
+  readonly sections: readonly {
+    readonly title: string;
+    readonly content: DynamicPageElement[];
+
+    readonly value?: string | null;
+    readonly valueStyle?: DynamicPageValueStyle;
+  }[];
+};
+
+type DynamicPageButton = {
+  readonly type: "button";
+  readonly text: string;
+  readonly link: DynamicPageLink;
+};
+
+type DynamicPageCodeBlock = {
+  readonly type: "code-block";
+  readonly text: string;
+};
+
+export type DynamicPageFieldTable = {
+  readonly type: "field-table";
+  readonly fields: readonly {
+    readonly key: string;
+    readonly value: string;
+    readonly valueStyle?: DynamicPageValueStyle;
+    readonly link?: DynamicPageLink | null;
+  }[];
+};
+
+type DynamicPageParagraph = {
+  readonly type: "paragraph";
+  readonly text: string;
+  readonly isMarkdown?: boolean;
+};
+
+export type DynamicPageSection = {
+  readonly type: "section";
+  readonly title: string;
+  readonly content: DynamicPageElement[];
+};
+
+type DynamicPageLink =
+  | { readonly type: "system-path"; readonly systemPath: string }
+  | {
+      readonly type: "service";
+      readonly sourceId: string;
+      readonly intrasourceId: string;
+    };
+
+type DynamicPageValueStyle =
+  | "text"
+  | "code"
+  | "info-pill"
+  | "error-pill"
+  | "warning-pill"
+  | "success-pill";
