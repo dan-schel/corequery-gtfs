@@ -388,5 +388,7 @@ The version you should use depends on the version of CoreQuery you are using.
 
 | `corequery-gtfs` version | `corequery` version  | Notes |
 | ------------------------ | -------------------- | ----- |
-| `2.0.0` - ?              | `0.34.0` - ?         | N/A   |
+| `3.0.0` - ?              | `0.42.0` - ?         | N/A   |
+| ❌ No compatible version | `0.41.0`             | N/A   |
+| `2.0.0` - `<3.0.0`       | `0.34.0` - `<0.41.0` | N/A   |
 | `1.0.0` - `<2.0.0`       | `0.24.0` - `<0.34.0` | N/A   |
