@@ -201,7 +201,7 @@ export type DynamicPageElement =
   | DynamicPageParagraph
   | DynamicPageSection;
 
-export type DynamicPageAccordion = {
+type DynamicPageAccordion = {
   readonly type: "accordion";
   readonly sections: readonly {
     readonly title: string;
@@ -212,13 +212,13 @@ export type DynamicPageAccordion = {
   }[];
 };
 
-export type DynamicPageButton = {
+type DynamicPageButton = {
   readonly type: "button";
   readonly text: string;
   readonly link: DynamicPageLink;
 };
 
-export type DynamicPageCodeBlock = {
+type DynamicPageCodeBlock = {
   readonly type: "code-block";
   readonly text: string;
 };
@@ -233,7 +233,7 @@ export type DynamicPageFieldTable = {
   }[];
 };
 
-export type DynamicPageParagraph = {
+type DynamicPageParagraph = {
   readonly type: "paragraph";
   readonly text: string;
   readonly isMarkdown?: boolean;
@@ -245,7 +245,7 @@ export type DynamicPageSection = {
   readonly content: DynamicPageElement[];
 };
 
-export type DynamicPageLink =
+type DynamicPageLink =
   | { readonly type: "system-path"; readonly systemPath: string }
   | {
       readonly type: "service";
@@ -253,7 +253,7 @@ export type DynamicPageLink =
       readonly intrasourceId: string;
     };
 
-export type DynamicPageValueStyle =
+type DynamicPageValueStyle =
   | "text"
   | "code"
   | "info-pill"
