@@ -1,4 +1,9 @@
-import { assertNever, nonNull } from "@dan-schel/js-utils";
+import {
+  assertNever,
+  itsOk,
+  nonNull,
+  parseIntThrow,
+} from "@dan-schel/js-utils";
 import type {
   DynamicPage,
   DynamicPageElement,
@@ -9,11 +14,13 @@ import type { GtfsTrip } from "../../data/trip/types.js";
 import { GtfsAddedTrip } from "../../data/trip/added/gtfs-added-trip.js";
 import { GtfsUpdatedTrip } from "../../data/trip/updated/gtfs-updated-trip.js";
 import { GtfsReplacedTrip } from "../../data/trip/replaced/gtfs-replaced-trip.js";
+import type { GtfsSystem } from "../../gtfs-system.js";
 
 export class DebugServicePage {
   constructor(
     private readonly _trip: GtfsTrip,
     private readonly _serviceDay: Temporal.PlainDate,
+    private readonly _system: GtfsSystem,
   ) {}
 
   async render(): Promise<DynamicPage> {
@@ -61,7 +68,7 @@ export class DebugServicePage {
       json != null
         ? {
             type: "code-block",
-            text: JSON.stringify(json, null, 2),
+            text: this._contextualizeJson(JSON.stringify(json, null, 2)),
           }
         : {
             type: "paragraph",
@@ -73,6 +80,42 @@ export class DebugServicePage {
       title: "Trip update JSON",
       content: [content],
     };
+  }
+
+  private _contextualizeJson(json: string): string {
+    const stopIdRegex = /^\s*"stopId": "([^"]*)",?$/;
+    const timestampRegex = /^\s*"time": ([0-9]+),?$/;
+
+    const helper = this._system.debugContextualizationHelpers;
+
+    return json
+      .split("\n")
+      .map((l) => {
+        // TODO: Implement.
+
+        const stopIdMatch = l.match(stopIdRegex);
+        if (stopIdMatch != null) {
+          const stopId = itsOk(stopIdMatch[1]);
+          const context = helper.getGtfsIdContext(stopId);
+
+          if (context != null) {
+            return `${l} // ${context}`;
+          }
+        }
+
+        const timestampMatch = l.match(timestampRegex);
+        if (timestampMatch != null) {
+          const timestamp = parseIntThrow(itsOk(timestampMatch[1]));
+          const context = helper.formatTimestamp(timestamp);
+
+          if (context != null) {
+            return `${l} // ${context}`;
+          }
+        }
+
+        return l;
+      })
+      .join("\n");
   }
 
   private _getTripType(): string {

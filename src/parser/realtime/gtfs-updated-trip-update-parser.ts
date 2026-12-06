@@ -332,7 +332,9 @@ export class GtfsUpdatedTripUpdateParser {
     const { time, delay } = updatedTime;
 
     const fromTime =
-      time != null ? Temporal.Instant.fromEpochMilliseconds(time * 1000) : null;
+      time != null
+        ? GtfsUpdatedTripUpdateParser.parseInstantFromTimestamp(time)
+        : null;
 
     const fromDelay =
       delay != null
@@ -382,5 +384,9 @@ export class GtfsUpdatedTripUpdateParser {
       this._onError(new Err(tripUpdate, stopTimeUpdateEntry, updatedTime));
       return null;
     }
+  }
+
+  static parseInstantFromTimestamp(timestamp: number) {
+    return Temporal.Instant.fromEpochMilliseconds(timestamp * 1000);
   }
 }

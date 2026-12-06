@@ -1,4 +1,5 @@
 import type {
+  DebugContextualizationHelpersConfig,
   GtfsConfig,
   GtfsInterpolationMode,
   TimezoneConfig,
@@ -15,6 +16,7 @@ import type {
 } from "./parser/error-types.js";
 import type { RealtimeDataJson } from "./data/raw/realtime-data-json.js";
 import type { GtfsFeedCsv } from "./data/raw/schedule-csvs.js";
+import { DebugContextualizationHelpers } from "./debug-pages/debug-contextualization-helpers.js";
 
 export class GtfsSystem {
   private readonly _parser: GtfsFeedParser;
@@ -23,6 +25,8 @@ export class GtfsSystem {
   private _scheduleParsingErrors: GtfsScheduleParsingError[];
   private _realtimeParsingErrors: GtfsRealtimeDataParsingError[];
 
+  readonly debugContextualizationHelpers: DebugContextualizationHelpers;
+
   constructor(
     lineGtfsIdMapping: LineGtfsIdMapping,
     stopGtfsIdMapping: StopGtfsIdMapping,
@@ -30,6 +34,7 @@ export class GtfsSystem {
     bonusLinesMapping: BonusLinesMapping,
     timezoneConfig: TimezoneConfig,
     interpolationMode: GtfsInterpolationMode,
+    debugContextualizationHelpers: DebugContextualizationHelpersConfig | null,
   ) {
     this._parser = new GtfsFeedParser({
       lineRoutesMapping,
@@ -45,6 +50,12 @@ export class GtfsSystem {
     this._feed = null;
     this._scheduleParsingErrors = [];
     this._realtimeParsingErrors = [];
+
+    this.debugContextualizationHelpers = new DebugContextualizationHelpers({
+      config: debugContextualizationHelpers,
+      timezoneConfig,
+      stopGtfsIdMapping,
+    });
   }
 
   static build(config: GtfsConfig) {
@@ -58,6 +69,7 @@ export class GtfsSystem {
       BonusLinesMapping.build(config.bonusLinesMapping ?? {}),
       config.timezoneConfig,
       config.interpolationMode ?? "follow-spec",
+      config.debugContextualizationHelpers ?? null,
     );
   }
 

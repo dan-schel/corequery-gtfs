@@ -45,7 +45,11 @@ export class DebugPageSystem implements DynamicPageSystem {
     const trip = feed.getTrip(id.gtfsTripId, id.serviceDay);
     if (trip == null) return null;
 
-    const servicePage = new DebugServicePage(trip, id.serviceDay);
+    const servicePage = new DebugServicePage(
+      trip,
+      id.serviceDay,
+      this._gtfsSystem,
+    );
     return await servicePage.render();
   }
 }
