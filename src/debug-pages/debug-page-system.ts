@@ -42,7 +42,9 @@ export class DebugPageSystem implements DynamicPageSystem {
     const id = CorequeryIntrasourceId.parse(intrasourceId);
     if (id == null) return null;
 
-    const feed = this._gtfsSystem.requireFeed();
+    const feed = this._gtfsSystem.getFeed();
+    if (feed == null) return null;
+
     const trip = feed.getTrip(id.gtfsTripId, id.serviceDay);
     if (trip == null) return null;
 

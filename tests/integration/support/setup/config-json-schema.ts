@@ -1,7 +1,7 @@
 import z from "zod";
 import { intStringSchema } from "../zod.js";
 import type { GtfsConfig } from "../../../../src/config/index.js";
-import { generateServiceTagSuccessionFunction } from "./generate-apply-service-tag-succesion-function.js";
+import { generateServiceTagSuccessionFunction } from "./generate-apply-service-tag-succession-function.js";
 
 const lineGtfsIdsSchema = z.record(
   intStringSchema,

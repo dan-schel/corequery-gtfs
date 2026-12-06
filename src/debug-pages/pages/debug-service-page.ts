@@ -80,7 +80,10 @@ export class DebugServicePage {
   }
 
   private _renderTransfersSection(): DynamicPageSection | null {
-    const { scheduleData, realtimeData: rtData } = this._system.requireFeed();
+    const feed = this._system.getFeed();
+    if (feed == null) return null;
+
+    const { scheduleData, realtimeData: rtData } = feed;
     const tripId = this._trip.gtfsTripId;
 
     const scheduled = scheduleData.getTransfersForTrip(tripId);
@@ -161,10 +164,7 @@ export class DebugServicePage {
         if (stopIdMatch != null) {
           const stopId = itsOk(stopIdMatch[1]);
           const context = helper.getGtfsIdContext(stopId);
-
-          if (context != null) {
-            return `${l} // ${context}`;
-          }
+          return `${l} // ${context}`;
         }
 
         // Show the timestamp in a human-readable format if possible.
@@ -172,10 +172,7 @@ export class DebugServicePage {
         if (timestampMatch != null) {
           const timestamp = parseIntThrow(itsOk(timestampMatch[1]));
           const context = helper.formatGtfsTripUpdateTimestamp(timestamp);
-
-          if (context != null) {
-            return `${l} // ${context}`;
-          }
+          return `${l} // ${context}`;
         }
 
         return l;
@@ -292,9 +289,8 @@ export class DebugServicePage {
 
     const otherTripLabel = otherTripId === transfer.fromTripId ? "From" : "To";
 
-    const otherTrip = this._system
-      .requireFeed()
-      .getTrip(otherTripId, this._serviceDay);
+    const otherTrip =
+      this._system.getFeed()?.getTrip(otherTripId, this._serviceDay) ?? null;
 
     const suffix = this._getSuffixForOtherTripInTransfer(otherTrip);
 

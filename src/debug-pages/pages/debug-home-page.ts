@@ -20,9 +20,13 @@ export class DebugHomePage {
       this._system.scheduleParsingErrors,
     );
 
-    const updated = this._system.debugContextualizationHelpers.formatInstant(
-      this._system.scheduledDataLastUpdated,
-    );
+    const parsedAtInstant = this._system.scheduledDataParsedAt;
+    const parsedAtStr =
+      parsedAtInstant == null
+        ? "Never"
+        : this._system.debugContextualizationHelpers.formatInstant(
+            parsedAtInstant,
+          );
 
     return {
       type: "section",
@@ -32,8 +36,8 @@ export class DebugHomePage {
           type: "field-table",
           fields: [
             {
-              key: "Updated",
-              value: updated,
+              key: "Parsed at",
+              value: parsedAtStr,
             },
             {
               key: "Parsing errors",
@@ -59,9 +63,13 @@ export class DebugHomePage {
       this._system.realtimeParsingErrors,
     );
 
-    const updated = this._system.debugContextualizationHelpers.formatInstant(
-      this._system.realtimeDataLastUpdated,
-    );
+    const parsedAtInstant = this._system.realtimeDataParsedAt;
+    const parsedAtStr =
+      parsedAtInstant == null
+        ? "Never"
+        : this._system.debugContextualizationHelpers.formatInstant(
+            parsedAtInstant,
+          );
 
     return {
       type: "section",
@@ -71,8 +79,8 @@ export class DebugHomePage {
           type: "field-table",
           fields: [
             {
-              key: "Updated",
-              value: updated,
+              key: "Parsed at",
+              value: parsedAtStr,
             },
             {
               key: "Parsing errors",
@@ -109,9 +117,9 @@ export class DebugHomePage {
     };
   }
 
-  private _formatErrorCount(error: readonly GtfsParsingError[]) {
-    const errorCount = error.filter((e) => e.severity === "error").length;
-    const infoCount = error.filter((e) => e.severity === "info").length;
+  private _formatErrorCount(errors: readonly GtfsParsingError[]) {
+    const errorCount = errors.filter((e) => e.severity === "error").length;
+    const infoCount = errors.filter((e) => e.severity === "info").length;
 
     const errorCountStr = errorCount === 0 ? "No" : errorCount.toString();
     const infoCountStr = infoCount === 0 ? "no" : infoCount.toString();

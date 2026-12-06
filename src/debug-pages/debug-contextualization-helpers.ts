@@ -20,7 +20,7 @@ export class DebugContextualizationHelpers {
     this._stopGtfsIdMapping = fields.stopGtfsIdMapping;
   }
 
-  getGtfsIdContext(gtfsId: string): string | null {
+  getGtfsIdContext(gtfsId: string): string {
     const result = this._stopGtfsIdMapping.tryResolve(gtfsId);
     if (result == null) return "Unmapped stop!";
 
