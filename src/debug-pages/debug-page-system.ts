@@ -1,15 +1,27 @@
+import { CorequeryIntrasourceId } from "../conversion/corequery-intrasource-id.js";
 import type { DynamicPage, DynamicPageSystem } from "../corequery-types.js";
+import type { GtfsSystem } from "../gtfs-system.js";
 import { DebugHomePage } from "./pages/debug-home-page.js";
+import { DebugServicePage } from "./pages/debug-service-page.js";
 
 export class DebugPageSystem implements DynamicPageSystem {
   static readonly HOME = "home";
 
+  constructor(private readonly _gtfsSystem: GtfsSystem) {}
+
   async getPage(systemPath: string) {
     if (systemPath === DebugPageSystem.HOME) {
       return await this._getHomePage();
+    } else if (systemPath.startsWith("service/")) {
+      const intrasourceId = systemPath.slice("service/".length);
+      return await this._getServiceDebugPage(intrasourceId);
     } else {
       return null;
     }
+  }
+
+  static getSystemPathForServiceDebugPage(intrasourceId: string) {
+    return `service/${intrasourceId}`;
   }
 
   private async _getHomePage(): Promise<DynamicPage> {
@@ -17,7 +29,17 @@ export class DebugPageSystem implements DynamicPageSystem {
     return await homePage.render();
   }
 
-  static getSystemPathForServiceDebugPage(intrasourceId: string) {
-    return null;
+  private async _getServiceDebugPage(
+    intrasourceId: string,
+  ): Promise<DynamicPage | null> {
+    const id = CorequeryIntrasourceId.parse(intrasourceId);
+    if (id == null) return null;
+
+    const feed = this._gtfsSystem.requireFeed();
+    const trip = feed.getTrip(id.gtfsTripId, id.serviceDay);
+    if (trip == null) return null;
+
+    const servicePage = new DebugServicePage(trip, id.serviceDay);
+    return await servicePage.render();
   }
 }
