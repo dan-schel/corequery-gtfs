@@ -60,14 +60,18 @@ export class DebugServicePage {
             {
               key: "GTFS trip ID",
               value: this._trip.gtfsTripId,
+              valueStyle: "code",
             },
             {
               key: "Service day",
-              value: this._serviceDay.toString(),
+              value: this._serviceDay.toLocaleString("en-US", {
+                dateStyle: "medium",
+              }),
             },
             {
               key: "GTFS route ID",
               value: this._getTripGtfsRouteId(),
+              valueStyle: "code",
             },
           ],
         },
@@ -304,6 +308,7 @@ export class DebugServicePage {
       {
         key: otherTripLabel,
         value: `${otherTripId}${suffix}`,
+        valueStyle: "code",
         link: {
           type: "service",
           sourceId: this._sourceId,
