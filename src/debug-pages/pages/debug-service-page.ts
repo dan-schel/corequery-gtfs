@@ -91,8 +91,7 @@ export class DebugServicePage {
     return json
       .split("\n")
       .map((l) => {
-        // TODO: Implement.
-
+        // Show the stop and position name if possible.
         const stopIdMatch = l.match(stopIdRegex);
         if (stopIdMatch != null) {
           const stopId = itsOk(stopIdMatch[1]);
@@ -103,6 +102,7 @@ export class DebugServicePage {
           }
         }
 
+        // Show the timestamp in a human-readable format if possible.
         const timestampMatch = l.match(timestampRegex);
         if (timestampMatch != null) {
           const timestamp = parseIntThrow(itsOk(timestampMatch[1]));
