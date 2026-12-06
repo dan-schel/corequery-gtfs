@@ -140,7 +140,7 @@ await app.start();
 
 ## Configuration
 
-A `GtfsSystem` is configured with 6 fields, 2 of which are optional:
+A `GtfsSystem` is configured with 8 fields, 3 of which are optional:
 
 ```ts
 const config: GtfsConfig = {
@@ -180,6 +180,16 @@ const config: GtfsConfig = {
   // Controls how realtime delays are interpolated between given updated times.
   // (This field is optional. If omitted, `follow-spec` is used by default.)
   interpolationMode: "follow-spec",
+
+  // Applies CoreQuery service tag succession rules to the explicit tags
+  // configured for each route.
+  applyServiceTagSuccession: (explicitTags) => {
+    /* ... */
+  },
+
+  // Provides some functionality which helps the debug pages present data in a
+  // more human-readable format. (This field is optional.)
+  debugContextualizationHelpers: {/* ... */},
 };
 ```
 
@@ -384,6 +394,56 @@ Controls how realtime delays are interpolated between given updated times. (This
 - `lerp` linearly interpolates delays between known updates.
 
 Both modes extrapolate the nearest known delay to stops before the first and after the last given updates.
+
+### `applyServiceTagSuccession`
+
+Applies CoreQuery service tag succession rules to the explicit service tags configured for a route. The function receives the explicit tags and should return the full set of tags, including every tag reached through succession.
+
+Given that CoreQuery forces you to configure tag succession rules for service tags, you'll probably have this somewhere:
+
+```ts
+import type { TagSuccessionConfig } from "corequery";
+
+const serviceTagSuccession: TagSuccessionConfig = {
+  // ...
+};
+```
+
+So, reference that, and use `Tags` from CoreQuery to apply the succession rules:
+
+```ts
+import { Tags } from "corequery";
+import { serviceTagSuccession } from "./service-tag-succession.js";
+
+const config: GtfsConfig = {
+  applyServiceTagSuccession: (explicitTags) => {
+    return Tags.build(explicitTags, serviceTagSuccession).all();
+  },
+
+  // ...
+};
+```
+
+### `debugContextualizationHelpers`
+
+Provides some functionality which helps the debug pages present data in a more human-readable format. (This field is optional.)
+
+```ts
+const config: GtfsConfig = {
+  debugContextualizationHelpers: {
+    getStopName: (stopId) => {
+      // Search your CoreQuery configuration for the stop name?
+    },
+
+    getPositionName: (stopId, positionId) => {
+      // Search your CoreQuery configuration for the position name for the given
+      // stop?
+    },
+  },
+
+  // ...
+};
+```
 
 ## Compatibility
 
