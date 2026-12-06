@@ -65,6 +65,10 @@ export class DebugServicePage {
               key: "Service day",
               value: this._serviceDay.toString(),
             },
+            {
+              key: "GTFS route ID",
+              value: this._getTripGtfsRouteId(),
+            },
           ],
         },
       ],
@@ -184,6 +188,21 @@ export class DebugServicePage {
       return "Added";
     } else if (this._trip instanceof GtfsReplacedTrip) {
       return "Replaced";
+    } else {
+      assertNever(this._trip);
+    }
+  }
+
+  private _getTripGtfsRouteId(): string {
+    if (this._trip instanceof GtfsScheduledTrip) {
+      return this._trip.gtfsRouteId;
+    } else if (this._trip instanceof GtfsUpdatedTrip) {
+      return this._trip.gtfsRouteId;
+    } else if (this._trip instanceof GtfsAddedTrip) {
+      return "None (added trip)";
+    } else if (this._trip instanceof GtfsReplacedTrip) {
+      const scheduled = this._trip.scheduledTrip.gtfsRouteId;
+      return `None (scheduled with: ${scheduled})`;
     } else {
       assertNever(this._trip);
     }

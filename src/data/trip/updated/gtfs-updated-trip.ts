@@ -56,6 +56,10 @@ export class GtfsUpdatedTrip {
     return this.scheduledTrip.gtfsTripId;
   }
 
+  get gtfsRouteId(): string {
+    return this.scheduledTrip.gtfsRouteId;
+  }
+
   get origination(): GtfsUpdatedTripOriginatingMovement {
     const firstMovement = this.movements[0];
     if (firstMovement?.type === "originating") return firstMovement;
