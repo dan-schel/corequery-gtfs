@@ -3,6 +3,7 @@ import type {
   DepartureFields,
   DeparturesIterationDirection,
   DeparturesIterator,
+  DynamicPageSystem,
   EntireVehicleFormsServiceConnectionFields,
   GenericServiceConnectionFields,
   LightweightDeparture,
@@ -36,6 +37,7 @@ type GtfsServiceSourceFields<
   CorequeryGenericServiceConnectionClass,
 > = {
   readonly sourceId: string;
+  readonly name: string;
   readonly gtfsSystem: GtfsSystem;
 
   readonly departureIterationLimitHours: number | null;
@@ -105,6 +107,7 @@ export class GtfsServiceSource<
   >
 > {
   readonly sourceId: string;
+  readonly name: string;
   readonly gtfsSystem: GtfsSystem;
 
   readonly departureIterationLimitHours: number | null;
@@ -135,6 +138,7 @@ export class GtfsServiceSource<
     >,
   ) {
     this.sourceId = fields.sourceId;
+    this.name = fields.name;
     this.gtfsSystem = fields.gtfsSystem;
 
     this.departureIterationLimitHours = fields.departureIterationLimitHours;
@@ -226,5 +230,13 @@ export class GtfsServiceSource<
       CorequeryEntireVehicleFormsServiceConnectionClass,
       CorequeryGenericServiceConnectionClass
     >(iterator, this._converter, feed.timezoneConfig.timezone);
+  }
+
+  get debugPageSystemPath() {
+    return "home";
+  }
+
+  getDebugPageSystem(): DynamicPageSystem {
+    return { getPage: () => Promise.resolve(null) };
   }
 }

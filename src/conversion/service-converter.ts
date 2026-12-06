@@ -275,6 +275,8 @@ export class ServiceConverter<
       isCancelled: false,
 
       connections: this._convertConnections(trip, serviceDay),
+
+      debugPageSystemPath: null,
     });
   }
 
@@ -296,6 +298,8 @@ export class ServiceConverter<
       isCancelled: trip.isCancelled,
 
       connections: this._convertConnections(trip, trip.serviceDay),
+
+      debugPageSystemPath: null,
     });
   }
 
@@ -317,6 +321,8 @@ export class ServiceConverter<
       isCancelled: false,
 
       connections: this._convertConnections(trip, trip.serviceDay),
+
+      debugPageSystemPath: null,
     });
   }
 
@@ -338,6 +344,8 @@ export class ServiceConverter<
       isCancelled: false,
 
       connections: this._convertConnections(trip, trip.serviceDay),
+
+      debugPageSystemPath: null,
     });
   }
 

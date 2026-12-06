@@ -90,6 +90,9 @@ const serviceSource = new GtfsServiceSource<
   // unique ID.
   sourceId: "gtfs",
 
+  // Used to identify this source in CoreQuery (in the Admin controls).
+  name: "GTFS",
+
   // As built above.
   gtfsSystem: gtfsSystem,
 
