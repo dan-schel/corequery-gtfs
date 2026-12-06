@@ -222,10 +222,21 @@ export class DebugServicePage {
   private _formatBrokenTransfer(
     transfer: GtfsBrokenTransfer,
   ): DynamicPageFieldTable {
-    // TODO: Format the reason.
+    const reason = {
+      "trip-cancelled": "Trip cancelled",
+      "connecting-stop-or-position-changed":
+        "Connecting stop or position changed",
+    }[transfer.reason];
+
     return {
       type: "field-table",
-      fields: this._formatTransfer(transfer.transfer),
+      fields: [
+        ...this._formatTransfer(transfer.transfer),
+        {
+          key: "Reason",
+          value: reason,
+        },
+      ],
     };
   }
 
