@@ -56,7 +56,7 @@ const STOP_MAPPING = new StopGtfsIdMapping(
 const LINE_GTFS_ID_MAPPING = new LineGtfsIdMapping(
   new Map([[1, LineGtfsIdCollection.simple(1, "route-1")]]),
 );
-const LINE_ROUTES_MAPPING = LineRoutesMapping.build({
+const LINE_ROUTES_MAPPING = LineRoutesMapping.simple({
   1: [
     {
       color: "blue",

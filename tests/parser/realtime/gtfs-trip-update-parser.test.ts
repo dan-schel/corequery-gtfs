@@ -42,7 +42,7 @@ const STOP_MAPPING = new StopGtfsIdMapping(
 );
 
 const LINE_GTFS_ID_MAPPING = new LineGtfsIdMapping(new Map());
-const LINE_ROUTES_MAPPING = LineRoutesMapping.build({});
+const LINE_ROUTES_MAPPING = LineRoutesMapping.simple({});
 const BONUS_LINES_MAPPING = BonusLinesMapping.build({});
 
 describe("GtfsTripUpdateParser", () => {
