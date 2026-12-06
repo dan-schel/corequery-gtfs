@@ -6,14 +6,20 @@ import { DebugServicePage } from "./pages/debug-service-page.js";
 
 export class DebugPageSystem implements DynamicPageSystem {
   static readonly HOME = "home";
+  static readonly SERVICE_PREFIX = "service-";
 
-  constructor(private readonly _gtfsSystem: GtfsSystem) {}
+  constructor(
+    private readonly _sourceName: string,
+    private readonly _gtfsSystem: GtfsSystem,
+  ) {}
 
   async getPage(systemPath: string) {
     if (systemPath === DebugPageSystem.HOME) {
       return await this._getHomePage();
-    } else if (systemPath.startsWith("service/")) {
-      const intrasourceId = systemPath.slice("service/".length);
+    } else if (systemPath.startsWith(DebugPageSystem.SERVICE_PREFIX)) {
+      const intrasourceId = systemPath.slice(
+        DebugPageSystem.SERVICE_PREFIX.length,
+      );
       return await this._getServiceDebugPage(intrasourceId);
     } else {
       return null;
@@ -21,11 +27,11 @@ export class DebugPageSystem implements DynamicPageSystem {
   }
 
   static getSystemPathForServiceDebugPage(intrasourceId: string) {
-    return `service/${intrasourceId}`;
+    return `${DebugPageSystem.SERVICE_PREFIX}${intrasourceId}`;
   }
 
   private async _getHomePage(): Promise<DynamicPage> {
-    const homePage = new DebugHomePage();
+    const homePage = new DebugHomePage(this._sourceName);
     return await homePage.render();
   }
 

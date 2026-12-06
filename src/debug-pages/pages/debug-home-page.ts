@@ -1,18 +1,16 @@
 import type { DynamicPage } from "../../corequery-types.js";
 
 export class DebugHomePage {
+  constructor(private readonly _sourceName: string) {}
+
   async render(): Promise<DynamicPage> {
     return Promise.resolve({
-      title: "Debug Home Page",
+      title: this._sourceName,
       content: [
         {
           type: "section",
           title: "Schedule data",
           content: [
-            {
-              type: "paragraph",
-              text: "Overview:",
-            },
             {
               type: "field-table",
               fields: [
@@ -25,10 +23,6 @@ export class DebugHomePage {
                   value: "TODO",
                 },
               ],
-            },
-            {
-              type: "paragraph",
-              text: "More details available via the buttons below:",
             },
             {
               type: "button",
@@ -45,10 +39,6 @@ export class DebugHomePage {
           title: "Realtime data",
           content: [
             {
-              type: "paragraph",
-              text: "Overview:",
-            },
-            {
               type: "field-table",
               fields: [
                 {
@@ -60,10 +50,6 @@ export class DebugHomePage {
                   value: "TODO",
                 },
               ],
-            },
-            {
-              type: "paragraph",
-              text: "More details available via the buttons below:",
             },
             {
               type: "button",
