@@ -41,9 +41,8 @@ export class DebugContextualizationHelpers {
       GtfsUpdatedTripUpdateParser.parseInstantFromTimestamp(timestamp);
 
     return instant.toLocaleString("en-US", {
-      dateStyle: "medium",
       timeStyle: "long",
-      timeZoneName: "short",
+      dateStyle: "medium",
       timeZone: this._timezoneConfig.timezone,
     });
   }
