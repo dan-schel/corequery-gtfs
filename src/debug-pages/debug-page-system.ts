@@ -9,6 +9,7 @@ export class DebugPageSystem implements DynamicPageSystem {
   static readonly SERVICE_PREFIX = "service-";
 
   constructor(
+    private readonly _sourceId: string,
     private readonly _sourceName: string,
     private readonly _gtfsSystem: GtfsSystem,
   ) {}
@@ -48,6 +49,7 @@ export class DebugPageSystem implements DynamicPageSystem {
     const servicePage = new DebugServicePage(
       trip,
       id.serviceDay,
+      this._sourceId,
       this._gtfsSystem,
     );
     return await servicePage.render();

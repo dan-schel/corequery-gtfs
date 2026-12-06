@@ -238,6 +238,6 @@ export class GtfsServiceSource<
   }
 
   getDebugPageSystem(): DynamicPageSystem {
-    return new DebugPageSystem(this.name, this.gtfsSystem);
+    return new DebugPageSystem(this.sourceId, this.name, this.gtfsSystem);
   }
 }
