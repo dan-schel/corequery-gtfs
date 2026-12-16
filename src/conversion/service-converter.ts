@@ -208,12 +208,15 @@ export class ServiceConverter<
       timezone,
     );
 
+    const nsoev = this._convertNextServiceOfEntireVehicle(tripId, serviceDay);
+
     return {
       sourceId: this._sourceId,
       intrasourceId: new CorequeryIntrasourceId(tripId, serviceDay).toString(),
       lineIds: result.trip.lineIds,
       serviceTags: this._buildTags(new Set(result.trip.serviceTags)),
       movement,
+      nextServiceOfEntireVehicle: nsoev,
     };
   }
 
@@ -465,5 +468,25 @@ export class ServiceConverter<
           assertNever(transfer);
         }
       });
+  }
+
+  private _convertNextServiceOfEntireVehicle(
+    gtfsTripId: string,
+    serviceDay: Temporal.PlainDate,
+  ) {
+    const feed = this._gtfsSystem.requireFeed();
+    const transfer = feed.getUpheldNextServiceOfEntireVehicle(
+      gtfsTripId,
+      serviceDay,
+    );
+    if (transfer == null) return null;
+
+    // Should be safe, as we know the transfer is upheld for today.
+    const nextService = feed.requireTrip(transfer.toTripId, serviceDay);
+
+    return {
+      lineIds: nextService.lineIds,
+      serviceTags: this._buildTags(new Set(nextService.serviceTags)),
+    };
   }
 }
