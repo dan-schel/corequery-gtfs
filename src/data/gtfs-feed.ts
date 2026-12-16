@@ -100,6 +100,21 @@ export class GtfsFeed {
     return [...scheduled, ...added.map((x) => x.transfer)];
   }
 
+  getUpheldNextServiceOfEntireVehicle(
+    gtfsTripId: string,
+    serviceDay: Temporal.PlainDate,
+  ): GtfsTransfer | null {
+    const transfers = this.getUpheldTransfersForTrip(gtfsTripId, serviceDay);
+
+    const nextServiceTransfer = transfers.find(
+      (x) =>
+        x.type === "entire-vehicle-forms-service" &&
+        x.fromTripId === gtfsTripId,
+    );
+
+    return nextServiceTransfer ?? null;
+  }
+
   createDepartureIterator(stopId: number, iterationLimitHours: number | null) {
     return new FilteringDeparturesIterator(
       ZipperDeparturesIterator.forFeed(
@@ -118,16 +133,11 @@ export class GtfsFeed {
   ): boolean {
     if (result.movement.type !== "terminating") return false;
 
-    const transfers = this.getUpheldTransfersForTrip(
-      result.trip.gtfsTripId,
-      result.serviceDay,
-    );
+    const tripId = result.trip.gtfsTripId;
+    const serviceDay = result.serviceDay;
+    const nsoev = this.getUpheldNextServiceOfEntireVehicle(tripId, serviceDay);
 
-    return transfers.some(
-      (x) =>
-        x.type === "entire-vehicle-forms-service" &&
-        x.fromTripId === result.trip.gtfsTripId,
-    );
+    return nsoev != null;
   }
 
   private _doesScheduledTransferOccurOnDay(

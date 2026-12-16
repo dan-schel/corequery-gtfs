@@ -43,11 +43,17 @@ export type LightweightDeparture<
   readonly intrasourceId: string;
   readonly lineIds: readonly number[];
   readonly serviceTags: CorequeryTagsClass;
+
   readonly movement: CorequeryServiceServicingMovementClasses<
     CorequeryServiceOriginatingMovementClass,
     CorequeryServiceRegularMovementClass,
     CorequeryServiceTerminatingMovementClass
   >;
+
+  readonly nextServiceOfEntireVehicle: {
+    readonly lineIds: readonly number[];
+    readonly serviceTags: CorequeryTagsClass;
+  } | null;
 };
 
 export type DepartureFields<CorequeryServiceClass> = {
