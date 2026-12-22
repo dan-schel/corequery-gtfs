@@ -1,4 +1,7 @@
-import type { ServiceTerminatingMovementFields } from "../../../corequery-types.js";
+import {
+  toCorequeryServicePosition,
+  type ServiceTerminatingMovementFields,
+} from "../../../corequery-types.js";
 import type { GtfsStopTime } from "../../gtfs-stop-time.js";
 import type { StopGtfsIdMetadata } from "../../ids/stop-gtfs-id-metadata.js";
 import { GtfsUpdatedTripTerminatingMovement } from "../updated/gtfs-updated-trip-terminating-movement.js";
@@ -108,8 +111,8 @@ export class GtfsScheduledTripTerminatingMovement implements IGtfsScheduledTripS
   ): ServiceTerminatingMovementFields {
     return {
       stopId: this.stopId,
-      originalPositionId: this.positionId,
-      currentPositionId: this.positionId,
+      originalPosition: toCorequeryServicePosition(this.positionId),
+      currentPosition: toCorequeryServicePosition(this.positionId),
 
       arrivalTimeType: "scheduled-time",
       arrivalTime: this.arrivalTime.toInstant(serviceDay, timezone),

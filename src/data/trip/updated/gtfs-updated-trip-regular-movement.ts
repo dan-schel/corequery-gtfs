@@ -1,4 +1,7 @@
-import type { ServiceRegularMovementFields } from "../../../corequery-types.js";
+import {
+  toCorequeryServicePosition,
+  type ServiceRegularMovementFields,
+} from "../../../corequery-types.js";
 import type { StopGtfsIdMetadata } from "../../ids/stop-gtfs-id-metadata.js";
 import { GtfsReplacedTripOriginatingMovement } from "../replaced/gtfs-replaced-trip-originating-movement.js";
 import { GtfsReplacedTripRegularMovement } from "../replaced/gtfs-replaced-trip-regular-movement.js";
@@ -88,8 +91,8 @@ export class GtfsUpdatedTripRegularMovement implements IGtfsUpdatedTripServicing
   asCorequeryFields(): ServiceRegularMovementFields {
     return {
       stopId: this.stopId,
-      originalPositionId: this.originalPositionId,
-      currentPositionId: this.currentPositionId,
+      originalPosition: toCorequeryServicePosition(this.originalPositionId),
+      currentPosition: toCorequeryServicePosition(this.currentPositionId),
 
       ...this._arrivalTimeCorequeryFields,
       ...this._departureTimeCorequeryFields,
