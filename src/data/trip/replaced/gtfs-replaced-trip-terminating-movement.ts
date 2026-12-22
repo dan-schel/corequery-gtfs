@@ -1,4 +1,5 @@
 import type { ServiceTerminatingMovementFields } from "../../../corequery-types.js";
+import { toCorequeryServicePosition } from "../utils.js";
 import type { StopGtfsIdMetadata } from "../../ids/stop-gtfs-id-metadata.js";
 import type { IGtfsReplacedTripServicingMovement } from "./types.js";
 
@@ -73,8 +74,8 @@ export class GtfsReplacedTripTerminatingMovement implements IGtfsReplacedTripSer
   asCorequeryFields(): ServiceTerminatingMovementFields {
     return {
       stopId: this.stopId,
-      originalPositionId: this.originalPositionId,
-      currentPositionId: this.currentPositionId,
+      originalPosition: toCorequeryServicePosition(this.originalPositionId),
+      currentPosition: toCorequeryServicePosition(this.currentPositionId),
 
       ...this._arrivalTimeCorequeryFields,
     };

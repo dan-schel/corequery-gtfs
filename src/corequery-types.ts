@@ -118,8 +118,8 @@ type CorequeryServiceServicingMovementClasses<
 
 export type ServiceOriginatingMovementFields = {
   readonly stopId: number;
-  readonly originalPositionId: number | null;
-  readonly currentPositionId: number | null;
+  readonly originalPosition: ServicePosition | null;
+  readonly currentPosition: ServicePosition | null;
 
   readonly departureTimeType: ServiceTimeType;
   readonly departureTime: Temporal.Instant;
@@ -128,8 +128,8 @@ export type ServiceOriginatingMovementFields = {
 
 export type ServiceRegularMovementFields = {
   readonly stopId: number;
-  readonly originalPositionId: number | null;
-  readonly currentPositionId: number | null;
+  readonly originalPosition: ServicePosition | null;
+  readonly currentPosition: ServicePosition | null;
 
   readonly arrivalTimeType: ServiceTimeType;
   readonly arrivalTime: Temporal.Instant;
@@ -145,8 +145,8 @@ export type ServiceRegularMovementFields = {
 
 export type ServiceTerminatingMovementFields = {
   readonly stopId: number;
-  readonly originalPositionId: number | null;
-  readonly currentPositionId: number | null;
+  readonly originalPosition: ServicePosition | null;
+  readonly currentPosition: ServicePosition | null;
 
   readonly arrivalTimeType: ServiceTimeType;
   readonly arrivalTime: Temporal.Instant;
@@ -189,6 +189,11 @@ type ServiceLiveDataType = "scheduled" | "updated" | "added";
 
 type ServiceTimeType =
   "scheduled-time" | "provided-live-time" | "interpolated-live-time";
+
+export type ServicePosition = {
+  readonly id: number;
+  readonly confidence: "high" | "low";
+};
 
 export type DynamicPageSystem = {
   getPage: (systemPath: string) => Promise<DynamicPage | null>;

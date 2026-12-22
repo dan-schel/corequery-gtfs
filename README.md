@@ -451,7 +451,8 @@ The version you should use depends on the version of CoreQuery you are using.
 
 | `corequery-gtfs` version | `corequery` version  | Notes                                                                                                           |
 | ------------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `3.1.0` - ?              | `0.42.0` - ?         | Supports `corequery` v0.46 without breaking old versions (adds next service fields on `LightweightDeparture`)   |
+| `4.0.0` - ?              | `0.50.0` - ?         | Breaking: service movement positions now include confidence                                                     |
+| `3.1.0` - `<4.0.0`       | `0.42.0` - `<0.50.0` | Supports `corequery` v0.46 without breaking old versions (adds next service fields on `LightweightDeparture`)   |
 | `3.0.0` - `<3.1.0`       | `0.42.0` - `<0.46.0` | Breaking: new fields on service sources, added tag succession to config                                         |
 | ❌ No compatible version | `0.41.0`             | Unsupported: `corequery` added new fields on service sources, but didn't support code blocks on debug pages yet |
 | `2.0.0` - `<3.0.0`       | `0.34.0` - `<0.41.0` | Breaking: begins using `LightweightDeparture`                                                                   |
