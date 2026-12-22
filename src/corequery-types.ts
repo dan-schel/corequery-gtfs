@@ -195,12 +195,6 @@ export type ServicePosition = {
   readonly confidence: "high" | "low";
 };
 
-export function toCorequeryServicePosition(
-  id: number | null,
-): ServicePosition | null {
-  return id === null ? null : { id, confidence: "high" };
-}
-
 export type DynamicPageSystem = {
   getPage: (systemPath: string) => Promise<DynamicPage | null>;
 };

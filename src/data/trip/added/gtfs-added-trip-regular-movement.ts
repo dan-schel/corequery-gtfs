@@ -1,7 +1,5 @@
-import {
-  toCorequeryServicePosition,
-  type ServiceRegularMovementFields,
-} from "../../../corequery-types.js";
+import type { ServiceRegularMovementFields } from "../../../corequery-types.js";
+import { toCorequeryServicePosition } from "../utils.js";
 import type { StopGtfsIdMetadata } from "../../ids/stop-gtfs-id-metadata.js";
 import type { IGtfsAddedTripServicingMovement } from "./types.js";
 
