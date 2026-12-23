@@ -43,6 +43,7 @@ export type LightweightDeparture<
   readonly intrasourceId: string;
   readonly lineIds: readonly number[];
   readonly serviceTags: CorequeryTagsClass;
+  readonly terminusStopId: number;
 
   readonly movement: CorequeryServiceServicingMovementClasses<
     CorequeryServiceOriginatingMovementClass,

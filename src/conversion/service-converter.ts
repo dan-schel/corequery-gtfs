@@ -215,6 +215,7 @@ export class ServiceConverter<
       intrasourceId: new CorequeryIntrasourceId(tripId, serviceDay).toString(),
       lineIds: result.trip.lineIds,
       serviceTags: this._buildTags(new Set(result.trip.serviceTags)),
+      terminusStopId: result.trip.termination.stopId,
       movement,
       nextServiceOfEntireVehicle: nsoev,
     };
