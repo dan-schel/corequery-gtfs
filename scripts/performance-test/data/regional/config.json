@@ -8967,6 +8967,5 @@
     "timezone": "Australia/Melbourne",
     "minimumViableOffsetSeconds": 36000,
     "maximumViableOffsetSeconds": 39600
-  },
-  "tagSuccessionMapping": {}
+  }
 }

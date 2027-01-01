@@ -181,12 +181,6 @@ const config: GtfsConfig = {
   // (This field is optional. If omitted, `follow-spec` is used by default.)
   interpolationMode: "follow-spec",
 
-  // Applies CoreQuery service tag succession rules to the explicit tags
-  // configured for each route.
-  applyServiceTagSuccession: (explicitTags) => {
-    /* ... */
-  },
-
   // Provides some functionality which helps the debug pages present data in a
   // more human-readable format. (This field is optional.)
   debugContextualizationHelpers: {/* ... */},
@@ -394,35 +388,6 @@ Controls how realtime delays are interpolated between given updated times. (This
 - `lerp` linearly interpolates delays between known updates.
 
 Both modes extrapolate the nearest known delay to stops before the first and after the last given updates.
-
-### `applyServiceTagSuccession`
-
-Applies CoreQuery service tag succession rules to the explicit service tags configured for a route. The function receives the explicit tags and should return the full set of tags, including every tag reached through succession.
-
-Given that CoreQuery forces you to configure tag succession rules for service tags, you'll probably have this somewhere:
-
-```ts
-import type { TagSuccessionConfig } from "corequery";
-
-const serviceTagSuccession: TagSuccessionConfig = {
-  // ...
-};
-```
-
-So, reference that, and use `Tags` from CoreQuery to apply the succession rules:
-
-```ts
-import { Tags } from "corequery";
-import { serviceTagSuccession } from "./service-tag-succession.js";
-
-const config: GtfsConfig = {
-  applyServiceTagSuccession: (explicitTags) => {
-    return Tags.build(explicitTags, serviceTagSuccession).all();
-  },
-
-  // ...
-};
-```
 
 ### `debugContextualizationHelpers`
 

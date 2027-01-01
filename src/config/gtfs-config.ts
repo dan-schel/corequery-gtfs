@@ -1,4 +1,3 @@
-import type { ApplyServiceTagSuccession } from "./apply-service-tag-succession.js";
 import type { DebugContextualizationHelpersConfig } from "./debug-contextualization-helpers.js";
 import type { LineGtfsIdsConfig, StopGtfsIdsConfig } from "./ids.js";
 import type {
@@ -16,6 +15,5 @@ export type GtfsConfig = {
   readonly bonusLinesMapping?: BonusLinesMappingConfig;
   readonly timezoneConfig: TimezoneConfig;
   readonly interpolationMode?: GtfsInterpolationMode;
-  readonly applyServiceTagSuccession: ApplyServiceTagSuccession;
   readonly debugContextualizationHelpers?: DebugContextualizationHelpersConfig;
 };

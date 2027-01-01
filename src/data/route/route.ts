@@ -1,7 +1,6 @@
 import type { Color } from "../../corequery-types.js";
 import { RouteStop } from "./route-stop.js";
 import type { RouteConfig } from "../../config/routes.js";
-import type { ApplyServiceTagSuccession } from "../../config/apply-service-tag-succession.js";
 
 type RouteFields = {
   readonly color: Color | null;
@@ -20,14 +19,11 @@ export class Route {
     this.serviceTags = fields.serviceTags;
   }
 
-  static build(
-    config: RouteConfig,
-    applyServiceTagSuccession: ApplyServiceTagSuccession,
-  ) {
+  static build(config: RouteConfig) {
     return new Route({
       color: config.color,
       stops: config.stops.map((stop) => RouteStop.build(stop)),
-      serviceTags: applyServiceTagSuccession(config.serviceTags),
+      serviceTags: config.serviceTags,
     });
   }
 
