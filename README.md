@@ -416,7 +416,8 @@ The version you should use depends on the version of CoreQuery you are using.
 
 | `corequery-gtfs` version | `corequery` version  | Notes                                                                                                           |
 | ------------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `4.1.0` - ?              | `0.50.0` - ?         | Supports `corequery` v0.51 without breaking old versions (adds `terminusStopId` on `LightweightDeparture`)      |
+| `5.0.0` - ?              | `0.50.0` - ?         | Breaking: removes service tag succession (also removed in `corequery` v0.52, but maintains v0.50 support)       |
+| `4.1.0` - `<5.0.0`       | `0.50.0` - ?         | Supports `corequery` v0.51 without breaking old versions (adds `terminusStopId` on `LightweightDeparture`)      |
 | `4.0.0` - `<4.1.0`       | `0.50.0` - `<0.51.0` | Breaking: service movement positions now include confidence                                                     |
 | `3.1.0` - `<4.0.0`       | `0.42.0` - `<0.50.0` | Supports `corequery` v0.46 without breaking old versions (adds next service fields on `LightweightDeparture`)   |
 | `3.0.0` - `<3.1.0`       | `0.42.0` - `<0.46.0` | Breaking: new fields on service sources, added tag succession to config                                         |
