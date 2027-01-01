@@ -72,10 +72,7 @@ export class GtfsSystem {
     return new GtfsSystem(
       LineGtfsIdMapping.build(config.lineGtfsIds),
       StopGtfsIdMapping.build(config.stopGtfsIds),
-      LineRoutesMapping.build(
-        config.lineRoutesMapping,
-        config.applyServiceTagSuccession,
-      ),
+      LineRoutesMapping.build(config.lineRoutesMapping),
       BonusLinesMapping.build(config.bonusLinesMapping ?? {}),
       config.timezoneConfig,
       config.interpolationMode ?? "follow-spec",

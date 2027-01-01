@@ -181,12 +181,6 @@ const config: GtfsConfig = {
   // (This field is optional. If omitted, `follow-spec` is used by default.)
   interpolationMode: "follow-spec",
 
-  // Applies CoreQuery service tag succession rules to the explicit tags
-  // configured for each route.
-  applyServiceTagSuccession: (explicitTags) => {
-    /* ... */
-  },
-
   // Provides some functionality which helps the debug pages present data in a
   // more human-readable format. (This field is optional.)
   debugContextualizationHelpers: {/* ... */},
@@ -395,35 +389,6 @@ Controls how realtime delays are interpolated between given updated times. (This
 
 Both modes extrapolate the nearest known delay to stops before the first and after the last given updates.
 
-### `applyServiceTagSuccession`
-
-Applies CoreQuery service tag succession rules to the explicit service tags configured for a route. The function receives the explicit tags and should return the full set of tags, including every tag reached through succession.
-
-Given that CoreQuery forces you to configure tag succession rules for service tags, you'll probably have this somewhere:
-
-```ts
-import type { TagSuccessionConfig } from "corequery";
-
-const serviceTagSuccession: TagSuccessionConfig = {
-  // ...
-};
-```
-
-So, reference that, and use `Tags` from CoreQuery to apply the succession rules:
-
-```ts
-import { Tags } from "corequery";
-import { serviceTagSuccession } from "./service-tag-succession.js";
-
-const config: GtfsConfig = {
-  applyServiceTagSuccession: (explicitTags) => {
-    return Tags.build(explicitTags, serviceTagSuccession).all();
-  },
-
-  // ...
-};
-```
-
 ### `debugContextualizationHelpers`
 
 Provides some functionality which helps the debug pages present data in a more human-readable format. (This field is optional.)
@@ -451,7 +416,8 @@ The version you should use depends on the version of CoreQuery you are using.
 
 | `corequery-gtfs` version | `corequery` version  | Notes                                                                                                           |
 | ------------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `4.1.0` - ?              | `0.50.0` - ?         | Supports `corequery` v0.51 without breaking old versions (adds `terminusStopId` on `LightweightDeparture`)      |
+| `5.0.0` - ?              | `0.50.0` - ?         | Breaking: removes service tag succession (also removed in `corequery` v0.52, but maintains v0.50 support)       |
+| `4.1.0` - `<5.0.0`       | `0.50.0` - ?         | Supports `corequery` v0.51 without breaking old versions (adds `terminusStopId` on `LightweightDeparture`)      |
 | `4.0.0` - `<4.1.0`       | `0.50.0` - `<0.51.0` | Breaking: service movement positions now include confidence                                                     |
 | `3.1.0` - `<4.0.0`       | `0.42.0` - `<0.50.0` | Supports `corequery` v0.46 without breaking old versions (adds next service fields on `LightweightDeparture`)   |
 | `3.0.0` - `<3.1.0`       | `0.42.0` - `<0.46.0` | Breaking: new fields on service sources, added tag succession to config                                         |

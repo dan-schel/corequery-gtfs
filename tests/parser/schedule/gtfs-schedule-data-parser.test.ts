@@ -22,7 +22,7 @@ describe("GtfsScheduleParser", () => {
     ]),
   );
 
-  const LINE_ROUTES_MAPPING = LineRoutesMapping.simple({
+  const LINE_ROUTES_MAPPING = LineRoutesMapping.build({
     [LINE_ID]: [
       {
         color: "blue",
